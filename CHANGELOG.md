@@ -2,6 +2,11 @@
 
 Nederlands: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
+## Unreleased
+
+- A new version on `main` is now released by itself: GitHub release, npm and Docker.
+- The contributing guide points to about 100 issues, sorted from starter to hard.
+
 ## 2.3.0 - 2026-12-29
 
 ### The owner's own AI agent

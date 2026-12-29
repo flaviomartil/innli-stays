@@ -1,18 +1,47 @@
-# Release a new version: Actions → Release → Run workflow (on main), or push a tag: git tag v2.3.0 && git push origin v2.3.0
-# Started by hand, the tag is made from the version in package.json.
+# Runs by itself: when package.json on main has a version without a release, that version is released.
+# By hand it still works too: Actions → Release → Run workflow (on main), or push a tag such as v2.3.0.
+# The tag is made from the version in package.json.
 # Maakt een GitHub-release met de zips (programma + WordPress-plugin) en een
 # Docker-image voor x86 en ARM (Raspberry Pi) op ghcr.io/<eigenaar>/innli,
 # en publiceert het npm-pakket innli-stays.
 name: Release
 on:
   push:
+    branches: [main]
+    paths: [package.json]
     tags: ['v*']
   workflow_dispatch:
 permissions:
   contents: write
   packages: write
+concurrency:
+  group: release
+  cancel-in-progress: false
 jobs:
+  # A push to main only releases when this version has no release yet.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF" != "refs/heads/main" ] || [ "$GITHUB_EVENT_NAME" != "push" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          elif gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -qx "v$VERSION"; then
+            echo "v$VERSION is already released, nothing to do."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
   zip:
+    needs: check
+    if: needs.check.outputs.release == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
