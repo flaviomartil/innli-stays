@@ -1,10 +1,11 @@
 name: MCP Registry
 
 # Lists INNLI in the official MCP Registry (registry.modelcontextprotocol.io).
-# Run it by hand after a new version is on npm: Actions > MCP Registry > Run workflow.
+# The Release workflow runs it after npm. By hand it works too: Actions > MCP Registry > Run workflow.
 # GitHub proves who owns the io.github.laaielichter namespace, so no login or token is needed.
 on:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -36,11 +37,13 @@ jobs:
       - name: Check that this version is on npm
         run: |
           version=$(node -p 'require("./package.json").version')
-          published=$(npm view "innli-stays@${version}" version 2>/dev/null || true)
-          if [ "${published}" != "${version}" ]; then
-            echo "innli-stays@${version} is not on npm yet. Run the Release workflow first."; exit 1
-          fi
-          echo "innli-stays@${version} is on npm"
+          # npm needs a few minutes to show a new version, so look again for up to 20 minutes.
+          for i in $(seq 1 40); do
+            published=$(npm view "innli-stays@${version}" version --prefer-online 2>/dev/null || true)
+            if [ "${published}" = "${version}" ]; then echo "innli-stays@${version} is on npm"; exit 0; fi
+            sleep 30
+          done
+          echo "innli-stays@${version} is not on npm. Run the Release workflow first."; exit 1
 
       - name: Install MCP Registry publisher
         env:
