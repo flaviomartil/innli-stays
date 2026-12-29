@@ -338,7 +338,35 @@
       <div class="card"><h3>Aluguer de autocaravanas</h3><p>Alugue campers e autocaravanas da mesma forma: quem pode conduzir, quilómetros, caução, pacotes de seguro e os países para onde o veículo pode ir. O agente verifica o condutor e o percurso antes de pedir, e uma lista de verificação diz ao proprietário o que tem de estar em ordem primeiro.</p></div>
       <div class="card"><h3>Desejos de estadia</h3><p>Quando um hóspede não encontra nada, o agente deixa um desejo anónimo. Tu vês os desejos a que o teu alojamento corresponde e respondes com uma oferta.</p></div>
       <div class="card"><h3>Garantia por cartão</h3><p>Opcionalmente, uma garantia por cartão na tua própria conta Stripe: autorizada na reserva, cobrada apenas quando confirmas.</p></div>
+      <div class="card"><h3>Guia do hóspede</h3><p>Chegada, wifi e informações da casa na página de reserva do hóspede e através do seu agente. Os códigos da porta só aparecem pouco antes da chegada.</p></div>
+      <div class="card"><h3>Conselhos de preço com o motivo</h3><p>Intervalos, noites que continuam vazias, períodos cheios e o que os agentes procuram. Dentro do seu preço mínimo e máximo, e só quando carrega em aplicar.</p></div>
+      <div class="card"><h3>Calendário de limpeza</h3><p>Que quarto fica livre e quando, com as chegadas no mesmo dia assinaladas. Uma ligação de calendário sem nomes de hóspedes para quem limpa.</p></div>
       <div class="card"><h3>Assistente de respostas</h3><p>Responde de imediato às perguntas dos hóspedes com base nos teus dados confirmados e nas perguntas frequentes. Sem modelo de linguagem, nada inventado. O resto chega até ti.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="assistant">
+  <div class="wrap split">
+    <div>
+      <p class="hook">// o seu próprio assistente</p>
+      <h2>O seu próprio agente de IA também trabalha <em>para si</em>.</h2>
+      <p class="lede">Ligue o Claude, o ChatGPT ou qualquer outro agente ao seu alojamento. Ele prepara o dia. Você decide.</p>
+      <ul class="list">
+        <li><b>As alterações esperam pelo seu sim.</b> É o servidor que as retém, não o agente. As invulgares chegam sempre ao seu painel.</li>
+        <li><b>Uma chave própria, três níveis.</b> Só ver, propor ou executar depois do seu sim. Pode retirá-la a qualquer momento.</li>
+        <li><b>O que é privado continua privado.</b> Não recebe e-mails nem telefones dos hóspedes, nem os códigos da sua porta.</li>
+        <li><b>Qualquer tipo de agente.</b> 23 ferramentas por MCP ou REST, OAuth e um plugin Claude pronto a usar.</li>
+      </ul>
+      <div class="cta-row"><a class="btn ghost" href="https://github.com/laaielichter/innli-stays/blob/main/docs/host-agents.md">Ligar o seu assistente <span aria-hidden="true">→</span></a></div>
+    </div>
+    <div class="facts" aria-label="Exemplo do que um assistente prepara para o proprietário">
+      <div class="head"><span>hoje · o seu assistente</span><span>estado</span></div>
+      <div><span>pedido de reserva, 8 a 10 de maio</span><span class="st u">espera por si</span></div>
+      <div><span>intervalo de 2 noites: 95 € por noite</span><span class="st u">espera por si</span></div>
+      <div><span>resposta a um hóspede sobre estacionamento</span><span class="st c">aprovado</span></div>
+      <div><span>guia do hóspede: lixo e reciclagem</span><span class="st c">aprovado</span></div>
+      <div><span>código da porta</span><span class="st x">oculto</span></div>
     </div>
   </div>
 </section>
@@ -360,6 +388,7 @@ claude mcp add --transport http innli <span class="s">https://your-stay.example/
       <thead><tr><th>O quê</th><th>Onde</th><th>Porque importa</th></tr></thead>
       <tbody>
         <tr><td>MCP, perfil completo e perfil core</td><td><code>/mcp</code> · <code>/mcp?profile=core</code></td><td>Cerca de 49% menos contexto por turno no perfil core</td></tr>
+        <tr><td>O agente do proprietário</td><td><code>/host/mcp</code> · <code>/api/host/v1</code></td><td>Uma segunda ligação com 23 ferramentas; as alterações são primeiro preparadas e precisam do sim do proprietário</td></tr>
         <tr><td>REST com OpenAPI 3.1</td><td><code>/api/agent/v1/openapi.json</code></td><td>As mesmas ferramentas para plataformas sem MCP</td></tr>
         <tr><td>Sessões de checkout ACP</td><td><code>/.well-known/acp.json</code> · <code>/acp</code></td><td>O protocolo da OpenAI e da Stripe, com uma garantia por cartão que só é cobrada quando o anfitrião confirma</td></tr>
         <tr><td>Sessões de reserva de alojamento UCP (rascunho)</td><td><code>/.well-known/ucp</code> · <code>/ucp/v1</code> · <code>/ucp/mcp</code></td><td>Reserva por sessões com totais, políticas e condições de pagamento</td></tr>

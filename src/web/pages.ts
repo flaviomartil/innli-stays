@@ -1,5 +1,6 @@
 import type { NightState } from '../connectors/availability.ts';
 import { readFact } from '../domain/facts.ts';
+import type { GuideSectionView } from '../domain/guestGuide.ts';
 import { REVIEW_ASPECTS, type BookingRequest, type Property, type Unit } from '../domain/types.ts';
 import { timeZoneOf } from '../requests/service.ts';
 import { MEDIA_URL } from '../http/media.ts';
@@ -31,6 +32,7 @@ button{font:inherit;font-weight:600;padding:12px 20px;border:0;border-radius:10p
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:12px 0}.gallery figure{margin:0}.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line)}.gallery figcaption{font-size:13px;color:var(--muted)}
 .review{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.stars{color:#c58b00;letter-spacing:1px}
 .rating{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:4px}.rating input{display:none}.rating label{font-size:32px;color:var(--line);cursor:pointer;margin:0}.rating input:checked~label,.rating label:hover,.rating label:hover~label{color:#c58b00}
+.guide p{white-space:pre-line;overflow-wrap:anywhere}
 .err{background:var(--bad-bg);color:var(--bad);padding:10px 14px;border-radius:10px}.hp{position:absolute;left:-5000px}
 .status{font-size:20px;font-weight:700}.foot{margin-top:32px;font-size:13px;color:var(--muted);text-align:center}
 .langs{display:flex;gap:10px;justify-content:flex-end;font-size:13px;margin-bottom:4px}.langs a{color:var(--muted)}.langs a[aria-current]{color:var(--ink);font-weight:700;text-decoration:none}
@@ -258,7 +260,10 @@ ${form}`;
   return layout(`${property.name} – ${place}`, body, { jsonLd: buildJsonLd(property), description, lang, url: opts.publicUrl ? `${opts.publicUrl}${opts.basePath}` : undefined });
 }
 
-export function statusPage(property: Property, r: BookingRequest, lang: Lang = currentLang()): string {
+/** Text of the owner with its line breaks; web addresses become links. */
+const richText = (s: string) => esc(s).replace(/https:\/\/[^\s<]+[^\s<.,;:!?)]/g, (u) => `<a href="${u}" rel="noopener noreferrer nofollow">${u}</a>`);
+
+export function statusPage(property: Property, r: BookingRequest, lang: Lang = currentLang(), guide: GuideSectionView[] = []): string {
   const tr = (key: Parameters<typeof t>[0], params: Parameters<typeof t>[1] = {}) => esc(t(key, params, lang));
   const m = (n: number) => money(n, lang, property.currency);
   const title = t(`st.${r.status}.title`, {}, lang);
@@ -273,6 +278,7 @@ export function statusPage(property: Property, r: BookingRequest, lang: Lang = c
 ${r.status === 'new' && r.holdUntil ? `<p class="small muted">${tr('st.held', { time: held })}</p>` : ''}
 ${r.ownerNote ? `<div class="card"><h3>${tr('st.message', { property: property.name })}</h3><p>${esc(r.ownerNote)}</p></div>` : ''}
 ${r.status === 'accepted' && r.payment ? `<div class="card"><h3>${tr('st.deposit')}</h3>${r.payment.status === 'paid' ? `<p>${tr('st.paid')}</p>` : `<p>${tr('st.due', { amount: m(r.payment.amountDue), date: longDate(r.payment.dueDate, lang) })}</p>${r.payment.instructions ? `<p class="small">${esc(r.payment.instructions)}</p>` : ''}${r.payment.paymentUrl && /^https:\/\//.test(r.payment.paymentUrl) ? `<p><a href="${esc(r.payment.paymentUrl)}" rel="noopener">${tr('st.payNow')}</a></p>` : ''}`}</div>` : ''}
+${guide.length ? `<div class="card guide"><h2>${tr('st.guide')}</h2>${guide.map((s) => `<h3>${esc(s.title)}${s.unitId && property.units.length > 1 ? ` <span class="muted small">${tr('st.guideRoom', { room: property.units.find((u) => u.id === s.unitId)?.name ?? '' })}</span>` : ''}</h3>${s.text !== undefined ? `<p>${richText(s.text)}</p>` : `<p class="muted">${tr('st.guideFrom', { date: longDate(s.availableFrom!, lang) })}</p>`}`).join('')}</div>` : ''}
 <div class="card"><dl class="facts"><dt>${tr('pg.room')}</dt><dd>${(r.rooms ?? 1) > 1 ? `${r.rooms} × ` : ''}${esc(unit?.name ?? r.unitId)}</dd><dt>${tr('pg.checkin')}</dt><dd>${esc(longDate(r.checkin, lang))}</dd><dt>${tr('pg.checkout')}</dt><dd>${esc(longDate(r.checkout, lang))}</dd><dt>${tr('st.guests')}</dt><dd>${esc(party)}${r.breakfast ? tr('sum.withBreakfast') : ''}</dd><dt>${tr('st.total')}</dt><dd>${m(r.quotedTotal)}${r.quoteComplete ? '' : tr('sum.incomplete')}</dd></dl></div>
 ${(r.status === 'new' || (r.status === 'accepted' && r.checkin > new Date().toISOString().slice(0, 10))) ? `<details class="card"><summary>${r.status === 'new' ? tr('st.withdraw') : tr('st.cancelBooking')}</summary>
 ${r.status === 'accepted' && cancellation ? `<p class="small">${tr('st.cancelTerms', { policy: cancellation })}</p>` : ''}

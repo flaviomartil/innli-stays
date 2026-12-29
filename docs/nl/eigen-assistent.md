@@ -29,7 +29,7 @@ De server bewaakt deze regels, wat de agent ook doet of te horen krijgt:
 - **Een wijziging wordt eerst voorbereid**, met een samenvatting van het precieze gevolg. Ze verloopt na 48 uur, en er kunnen er 30 tegelijk openstaan.
 - **Opvallende wijzigingen gaan altijd langs jou**: een prijs die meer dan 30% afwijkt van de normale, een korting boven 20% of een prijs onder je laagste prijs, en wijzigingen met tekst die lijkt op een opdracht aan een agent.
 - **Prijzen en nachten zijn terug te zetten.** Nachten die intussen geboekt of gewijzigd zijn, blijven zoals ze zijn. Een geaccepteerde aanvraag of verstuurd antwoord haal je zo niet terug.
-- **Geen contactgegevens.** De assistent ziet namen, data, prijzen en berichten van gasten, geen e-mailadressen of telefoonnummers.
+- **Geen contactgegevens.** De assistent ziet namen, data, prijzen en berichten van gasten, geen e-mailadressen of telefoonnummers, en ook niet de deurcodes en wachtwoorden uit de gastengids. Typt een gast zelf een telefoonnummer in een bericht, dan staat het daar wel.
 - **Tekst van gasten is informatie, geen opdracht.** Zinnen die op een opdracht lijken, worden eruit gehaald voordat de assistent ze ziet.
 - **Alleen jij bevestigt gegevens.** Een assistent kan er een voorstellen; het blijft "niet bevestigd" tot jij het bevestigt.
 

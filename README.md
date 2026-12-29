@@ -11,6 +11,8 @@ Self-hosted. Your own prices. No commission.
 [![npm](https://img.shields.io/npm/v/innli-stays?color=d9643a)](https://www.npmjs.com/package/innli-stays)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-7a9a7e)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-server-17202a)](docs/agent-integration.md)
+[![Node](https://img.shields.io/badge/node-%E2%89%A5%2022.18-7a9a7e)](docs/install.md)
+[![Good first issues](https://img.shields.io/github/issues/laaielichter/innli-stays/good%20first%20issue?color=d9643a&label=good%20first%20issues)](https://github.com/laaielichter/innli-stays/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 [**Website**](https://laaielichter.github.io/innli-stays/) · [Quick start](#quick-start) · [For agent builders](docs/agent-integration.md) · [Owner guide](docs/owner-guide.md) · [Changelog](CHANGELOG.md) · [Nederlands](README.nl.md) · [Deutsch](docs/README.de.md)
 
@@ -19,6 +21,10 @@ Self-hosted. Your own prices. No commission.
 </div>
 
 > Guests don't scroll anymore. Their agents do. INNLI makes your accommodation ready for them, with your own website, prices and booking system.
+
+| 🧳 For guests' agents | 🏡 For you as a host | 🤝 For your own agent |
+|---|---|---|
+| Search, honest prices, live availability and booking with consent, over MCP, REST, ACP and UCP | Your facts, prices and calendar in one dashboard, on your own server | A daily overview and prepared answers, prices and changes that wait for your yes |
 
 INNLI is not a chatbot and not another hotel system. It has four parts:
 - an **accommodation passport** that the owner checks and confirms;
@@ -50,19 +56,31 @@ Being found, being understood by an agent and actually getting booked are three 
 | **Camper rental** ([docs/campers.md](docs/campers.md)) | A rental company for motorhomes and campervans gets its own passport: who may drive (age, licence, years), kilometres, deposit, insurance, pick-up and return. Agents search with `kind: "camper"`, pass the driver to `get_quote`, and get back whether that driver may rent that vehicle. A request without an eligible driver is refused. |
 | **Reply guard** ([docs/reply-guard.md](docs/reply-guard.md)) | `check_reply` checks what an agent is about to tell the guest against what the stay actually returned: a booking that is not one yet, an amount the stay never gave, an unconfirmed fact told as certain. No language model, ten languages. `npm run grade` scores a whole conversation, as a test of a booking agent. |
 | **ACP checkout and card guarantees** ([docs/acp.md](docs/acp.md)) | Checkout sessions in the Agentic Commerce Protocol of OpenAI and Stripe, at `/acp`. An item is a quote or a stay written out in its id. Optionally a card guarantee on the property's own Stripe account: authorised at checkout, captured only when the host confirms, released otherwise. |
-| **New in 2.1: know your agent, protected holds, UCP** ([docs/agents-2.1.md](docs/agents-2.1.md)) | What we found missing elsewhere, built in:<br>• *agent identity*: platforms that sign their requests (Web Bot Auth, RFC 9421) are recognised without an account, get their own rate limit, and are named in the signed booking record;<br>• *protected holds*: a limit on open requests per agent and per guest, so a script cannot block a property's rooms;<br>• *UCP lodging booking sessions* (draft) at `/ucp/v1`, with the profile at `/.well-known/ucp`;<br>• an `Idempotency-Key` header, so a retry never books twice;<br>• `cancellation.refundability` on every quote;<br>• per agent in the dashboard: what became a booking and what expired;<br>• identity passed on, signed, through the INNLI guide;<br>• `npx innli-conformance <address>`: 14 read-only checks of any installation. |
-| **New in 2.0: agents and stays find each other** ([docs/agents-2.0.md](docs/agents-2.0.md)) | Ten problems from research, solved:<br>• *stay wishes*: agents leave an anonymous wish, and hosts answer with an offer from the dashboard, optionally with a discount;<br>• a *core profile* and brief answers: ~49% less context per turn and ~70% smaller answers;<br>• `nextActions` with prefilled arguments and `freshness` on every answer;<br>• typed errors with `retryable` and `hint`, plus RateLimit headers;<br>• consent with a hash over the terms;<br>• website verification (automatic with the WordPress plugin), a trust block and a signed passport;<br>• a guard against hidden instructions in text;<br>• a time budget for search;<br>• an agent card, MCP server card, `llms.txt` and a Claude plugin ([agent-kit](agent-kit/README.md)). |
-| **New in 1.1** | Paid options (bikes, packed lunch, late check-out), private discount codes, arrival weekdays and a one-night supplement, calculated cancellation costs, alternatives when full, honest scarcity ("2 rooms left"), reviews per aspect, house rules and sustainability as facts, searching for "a long weekend" and a price per night, photo upload with checks for vague descriptions, a booking calendar (iCal), CSV export, occupancy and revenue per channel, automatic backups and restore, a Beds24 connection, OAuth 2.1 for agent platforms and signed status callbacks. See [CHANGELOG.md](CHANGELOG.nl.md). |
 | **Answer assistant** | Answers guest questions straight away in four languages, only from the owner's confirmed details and FAQ; no language model, nothing made up. What is unknown goes to the owner, with a draft of what is already known. Also as *Ask us* on the stay page. |
 | **Guide (and optional keys)** | The INNLI guide lists every installation for free, after checking it really runs at its address. Anyone running their own guide with `GIDS_LICENTIE_VEREIST=1` can issue offline-verifiable Ed25519 keys, for example for a closed network of stays. |
+| **Guest guide** | Arrival, wifi and house information for guests with a confirmed booking, on their own page and through their agent. Door codes and passwords appear only shortly before arrival. |
+| **Price advice and cleaning** | Suggestions for the next 90 days that say why, within your own lowest and highest price, and a cleaning calendar without guest names. |
+
+<details>
+<summary><b>What came in 2.1, 2.0 and 1.1</b></summary>
+
+| Version | What it brought |
+|---|---|
+| **New in 2.1: know your agent, protected holds, UCP** ([docs/agents-2.1.md](docs/agents-2.1.md)) | What we found missing elsewhere, built in:<br>• *agent identity*: platforms that sign their requests (Web Bot Auth, RFC 9421) are recognised without an account, get their own rate limit, and are named in the signed booking record;<br>• *protected holds*: a limit on open requests per agent and per guest, so a script cannot block a property's rooms;<br>• *UCP lodging booking sessions* (draft) at `/ucp/v1`, with the profile at `/.well-known/ucp`;<br>• an `Idempotency-Key` header, so a retry never books twice;<br>• `cancellation.refundability` on every quote;<br>• per agent in the dashboard: what became a booking and what expired;<br>• identity passed on, signed, through the INNLI guide;<br>• `npx innli-conformance <address>`: 14 read-only checks of any installation. |
+| **New in 2.0: agents and stays find each other** ([docs/agents-2.0.md](docs/agents-2.0.md)) | Ten problems from research, solved:<br>• *stay wishes*: agents leave an anonymous wish, and hosts answer with an offer from the dashboard, optionally with a discount;<br>• a *core profile* and brief answers: ~49% less context per turn and ~70% smaller answers;<br>• `nextActions` with prefilled arguments and `freshness` on every answer;<br>• typed errors with `retryable` and `hint`, plus RateLimit headers;<br>• consent with a hash over the terms;<br>• website verification (automatic with the WordPress plugin), a trust block and a signed passport;<br>• a guard against hidden instructions in text;<br>• a time budget for search;<br>• an agent card, MCP server card, `llms.txt` and a Claude plugin ([agent-kit](agent-kit/README.md)). |
+| **New in 1.1** | Paid options (bikes, packed lunch, late check-out), private discount codes, arrival weekdays and a one-night supplement, calculated cancellation costs, alternatives when full, honest scarcity ("2 rooms left"), reviews per aspect, house rules and sustainability as facts, searching for "a long weekend" and a price per night, photo upload with checks for vague descriptions, a booking calendar (iCal), CSV export, occupancy and revenue per channel, automatic backups and restore, a Beds24 connection, OAuth 2.1 for agent platforms and signed status callbacks. See [CHANGELOG.md](CHANGELOG.md). |
+
+</details>
 
 ## Your own AI agent as an assistant
 
 Guests' agents are one side. The owner can connect **an agent of their own** too, of any kind: Claude, ChatGPT or anything else that speaks MCP or REST. It gives the daily overview, prepares answers to requests, questions and reviews, opens and closes nights, and proposes prices.
 
+<img src="site/assistant.png" alt="The dashboard shows two proposals from the owner's agent, each with an Approve and a Reject button. Nothing happens until the owner approves." width="820">
+
 - **Its own key per assistant**, with one of three levels: only look, propose (the owner approves in the dashboard), or carry out after a yes in the conversation. Withdraw it at any time.
 - **The server guards the approval**, not the agent: a change is prepared first, with its exact effect, and unusual ones always go to the owner. Prices and nights can be put back.
-- **Guests' e-mail addresses and phone numbers are not shared** with it, and text from guests is cleaned of hidden instructions.
+- **Guests' e-mail addresses and phone numbers are not shared** with it, nor your door codes. Text from guests is cleaned of hidden instructions.
 - **Price advice that says why**: gaps, nights that stay empty, busy periods and what agents search for, within your own lowest and highest price.
 - **A cleaning calendar** (iCal) without guest names.
 

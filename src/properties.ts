@@ -2,6 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { ownerTextWarnings } from './agent/hostText.ts';
 import { validateDeeplinkTemplate } from './booking/links.ts';
+import { DEFAULT_REVEAL_DAYS, MAX_GUIDE_SECTIONS } from './domain/guestGuide.ts';
 import { isValidMonthDay } from './domain/rates.ts';
 import { t } from './i18n/index.ts';
 import { CURRENCIES, currencyForCountry, LANGUAGES, POI_KINDS, PROPERTY_TYPES } from './domain/types.ts';
@@ -180,6 +181,22 @@ export const unitSchema = z.object({
     .optional(),
 });
 
+export const guestGuideSchema = z.object({
+  revealDays: z.number().int().min(0).max(30).default(DEFAULT_REVEAL_DAYS),
+  sections: z
+    .array(
+      z.object({
+        id: z.string().max(40).optional(),
+        title: z.string().trim().min(1).max(100),
+        text: z.string().trim().min(1).max(3000),
+        unitId: z.string().max(80).optional(),
+        access: z.boolean().optional(),
+      }),
+    )
+    .max(MAX_GUIDE_SECTIONS),
+});
+export const newGuideSectionId = () => `gds_${randomBytes(4).toString('hex')}`;
+
 export type PropertyPatch = z.infer<typeof propertyPatchSchema>;
 
 const slugify = (s: string) =>
@@ -248,5 +265,6 @@ export function agentTextWarnings(property: Property) {
   for (const u of property.units) fields[`units.${u.id}.description`] = u.description;
   for (const e of property.extras ?? []) fields[`extras.${e.id}.description`] = e.description;
   for (const [key, f] of Object.entries(property.facts)) if (typeof f.value === 'string') fields[`facts.${key}`] = f.value;
+  for (const s of property.guestGuide?.sections ?? []) fields[`guestGuide.${s.title}`] = s.text;
   return ownerTextWarnings(fields);
 }

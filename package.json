@@ -1,6 +1,6 @@
 {
   "name": "innli-stays",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Self-hosted MCP + REST server that lets AI agents search, quote and request bookings at B&Bs and small hotels, from facts the owner confirmed. Unknown stays unknown.",
   "mcpName": "io.github.laaielichter/innli",
   "keywords": [
@@ -15,9 +15,17 @@
     "direct-booking",
     "self-hosted",
     "booking-engine",
-    "claude"
+    "claude",
+    "property-management",
+    "vacation-rental",
+    "agentic-commerce",
+    "ai-booking",
+    "guest-guide",
+    "openapi",
+    "ical",
+    "chatgpt"
   ],
-  "homepage": "https://github.com/laaielichter/innli-stays#readme",
+  "homepage": "https://laaielichter.github.io/innli-stays/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/laaielichter/innli-stays.git"

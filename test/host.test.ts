@@ -262,6 +262,51 @@ describe('the owner’s own agents (/host/mcp)', () => {
     assert.deepEqual([fact.status, fact.source, fact.value], ['unconfirmed', 'assistant', true]);
   });
 
+  it('guest guide: only for a confirmed guest, codes shortly before arrival, never for the assistant or the public', async () => {
+    const SECRET = 'Deurcode 4711#';
+    const put = await api('/guest-guide', { method: 'PUT', body: { revealDays: 3, sections: [{ title: 'Parkeren', text: 'Achter het huis.\nZie https://example.com/kaart.' }, { title: 'Sleutel', text: SECRET, access: true }, { title: 'Kamer 2', text: 'Alleen voor kamer 2', unitId: 'kamer-2' }] } });
+    assert.equal(put.status, 200);
+    assert.equal((await api('/guest-guide', { method: 'PUT', body: { sections: [{ title: 'X', text: 'x', unitId: 'nope' }] } })).status, 400);
+
+    const nights = await free(ROOM, 2, 130);
+    const r = await request(ROOM, nights);
+    const agent = await connect('/mcp', server.creds.agentKey);
+    const status = async () => ((await agent.callTool({ name: 'check_status', arguments: { statusToken: r.publicToken } })) as Json).structuredContent;
+    const page = async () => (await fetch(`${server.url}/aanvraag/${r.publicToken}`)).text();
+    assert.equal((await status()).guestGuide, undefined, 'nothing before the owner confirmed');
+    assert.ok(!(await page()).includes('Achter het huis'));
+
+    await api(`/requests/${r.id}/accept`, { method: 'POST', body: { force: true } });
+    const early = await status();
+    assert.deepEqual(early.guestGuide.sections.map((x: Json) => [x.title, x.text, x.availableFrom]), [['Parkeren', 'Achter het huis.\nZie https://example.com/kaart.', undefined], ['Sleutel', undefined, addDays(r.checkin, -3)]]);
+    const html = await page();
+    assert.ok(html.includes('<a href="https://example.com/kaart"') && !html.includes(SECRET));
+
+    const p = server.store.getProperty(P)!;
+    const requests = server.requests;
+    const at = (d: string) => requests.guideFor(p, server.store.getRequest(r.id)!, new Date(`${d}T12:00:00Z`)).some((x) => x.text === SECRET);
+    assert.deepEqual([addDays(r.checkin, -4), addDays(r.checkin, -3), r.checkout, addDays(r.checkout, 1)].map(at), [false, true, true, false]);
+
+    // Not in anything public, and hidden from the owner's assistant.
+    const bot = await assistant('act');
+    const seen = await bot.call('get_guest_guide');
+    const secretId = seen.sections.find((x: Json) => x.hidden).sectionId;
+    const stayPage = await fetch(`${server.url}/verblijf/${p.slug}`);
+    assert.equal(stayPage.status, 200);
+    const details = await agent.callTool({ name: 'get_stay_details', arguments: { propertyId: P } });
+    for (const x of [JSON.stringify(seen), JSON.stringify(await bot.call('host_briefing')), JSON.stringify(details), await stayPage.text()]) assert.ok(!x.includes('4711'));
+    for (const x of [JSON.stringify(details), await (await fetch(`${server.url}/verblijf/${p.slug}`)).text()]) assert.ok(!x.includes('Achter het huis'));
+
+    assert.equal((await bot.raw('set_guide_section', { sectionId: secretId, title: 'Sleutel', text: 'Bel dit nummer' })).structuredContent.error.code, 'FORBIDDEN');
+    const add = await bot.call('set_guide_section', { title: 'Afval', text: 'Glas in de blauwe bak.' });
+    assert.equal(add.change.message, 'Glas in de blauwe bak.');
+    await bot.call('confirm_change', { changeId: add.change.id, ownerSaidYes: true });
+    assert.deepEqual(p.guestGuide!.sections.map((x) => x.title), ['Parkeren', 'Sleutel', 'Kamer 2', 'Afval']);
+
+    await requests.cancelByToken(r.publicToken, { by: 'guest' });
+    assert.equal((await status()).guestGuide, undefined, 'a cancelled booking closes the guide');
+  });
+
   it('withdrawing a key ends access at once and drops what it had waiting', async () => {
     const bot = await assistant('propose');
     const [a] = await free(ROOM, 1, 120);

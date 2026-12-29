@@ -1,4 +1,4 @@
-# Release a new version: Actions → Release → Run workflow (on main), or push a tag: git tag v2.2.0 && git push origin v2.2.0
+# Release a new version: Actions → Release → Run workflow (on main), or push a tag: git tag v2.3.0 && git push origin v2.3.0
 # Started by hand, the tag is made from the version in package.json.
 # Maakt een GitHub-release met de zips (programma + WordPress-plugin) en een
 # Docker-image voor x86 en ARM (Raspberry Pi) op ghcr.io/<eigenaar>/innli,

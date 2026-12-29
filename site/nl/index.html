@@ -338,7 +338,35 @@
       <div class="card"><h3>Camperverhuur</h3><p>Verhuur campers op dezelfde manier: wie mag rijden, kilometers, borg, verzekeringspakketten en de landen waar het voertuig heen mag. De agent controleert de bestuurder en de route voordat hij iets aanvraagt, en een controlelijst vertelt de eigenaar wat eerst in orde moet zijn.</p></div>
       <div class="card"><h3>Verblijfswensen</h3><p>Vindt een gast niets, dan laat de agent een anonieme wens achter. Jij ziet de wensen waar jouw verblijf bij past en reageert met een aanbod.</p></div>
       <div class="card"><h3>Kaartgarantie</h3><p>Optioneel een kaartgarantie op je eigen Stripe-account: geautoriseerd bij het boeken, pas afgeschreven als jij bevestigt.</p></div>
+      <div class="card"><h3>Gastengids</h3><p>Aankomst, wifi en huisinformatie op de eigen boekingspagina van de gast en via zijn agent. Deurcodes verschijnen pas kort voor aankomst.</p></div>
+      <div class="card"><h3>Prijsadvies dat zegt waarom</h3><p>Gaten, nachten die leeg blijven, drukke periodes en waar agents naar zoeken. Binnen je eigen laagste en hoogste prijs, en alleen als jij op toepassen drukt.</p></div>
+      <div class="card"><h3>Schoonmaakagenda</h3><p>Welke kamer wanneer vrijkomt, met aankomsten op dezelfde dag gemarkeerd. Een agendalink zonder gastnamen voor wie schoonmaakt.</p></div>
       <div class="card"><h3>Antwoordassistent</h3><p>Beantwoordt vragen van gasten meteen, op basis van je bevestigde gegevens en veelgestelde vragen. Geen taalmodel, niets verzonnen. De rest komt bij jou terecht.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="assistant">
+  <div class="wrap split">
+    <div>
+      <p class="hook">// je eigen assistent</p>
+      <h2>Je eigen AI-agent werkt ook <em>voor jou</em>.</h2>
+      <p class="lede">Koppel Claude, ChatGPT of een andere agent aan je verblijf. Hij bereidt de dag voor. Jij beslist.</p>
+      <ul class="list">
+        <li><b>Wijzigingen wachten op jouw ja.</b> De server houdt ze vast, niet de agent. Opvallende komen altijd in je dashboard.</li>
+        <li><b>Een eigen sleutel, drie niveaus.</b> Alleen kijken, voorstellen, of uitvoeren na jouw ja. Intrekken kan altijd.</li>
+        <li><b>Privé blijft privé.</b> Hij krijgt geen e-mailadressen of telefoonnummers van gasten, en je deurcodes ook niet.</li>
+        <li><b>Elke soort agent.</b> 23 tools via MCP of REST, OAuth, en een kant-en-klare Claude-plugin.</li>
+      </ul>
+      <div class="cta-row"><a class="btn ghost" href="https://github.com/laaielichter/innli-stays/blob/main/docs/host-agents.md">Koppel je assistent <span aria-hidden="true">→</span></a></div>
+    </div>
+    <div class="facts" aria-label="Voorbeeld van wat een assistent voor de eigenaar voorbereidt">
+      <div class="head"><span>vandaag · je assistent</span><span>status</span></div>
+      <div><span>boekingsaanvraag, 8 tot 10 mei</span><span class="st u">wacht op jou</span></div>
+      <div><span>gat van 2 nachten: € 95 per nacht</span><span class="st u">wacht op jou</span></div>
+      <div><span>antwoord aan een gast over parkeren</span><span class="st c">goedgekeurd</span></div>
+      <div><span>gastengids: afval scheiden</span><span class="st c">goedgekeurd</span></div>
+      <div><span>deurcode</span><span class="st x">verborgen</span></div>
     </div>
   </div>
 </section>
@@ -360,6 +388,7 @@ claude mcp add --transport http innli <span class="s">https://your-stay.example/
       <thead><tr><th>Wat</th><th>Waar</th><th>Waarom het telt</th></tr></thead>
       <tbody>
         <tr><td>MCP, volledig profiel en kernprofiel</td><td><code>/mcp</code> · <code>/mcp?profile=core</code></td><td>Zo'n 49% minder context per beurt met het kernprofiel</td></tr>
+        <tr><td>De eigen agent van de eigenaar</td><td><code>/host/mcp</code> · <code>/api/host/v1</code></td><td>Een tweede verbinding met 23 tools; wijzigingen worden eerst voorbereid en hebben het ja van de eigenaar nodig</td></tr>
         <tr><td>REST met OpenAPI 3.1</td><td><code>/api/agent/v1/openapi.json</code></td><td>Dezelfde tools voor platforms zonder MCP</td></tr>
         <tr><td>ACP-checkoutsessies</td><td><code>/.well-known/acp.json</code> · <code>/acp</code></td><td>Het protocol van OpenAI en Stripe, met een kaartgarantie die pas wordt afgeschreven als de eigenaar bevestigt</td></tr>
         <tr><td>UCP lodging: boekingssessies (concept)</td><td><code>/.well-known/ucp</code> · <code>/ucp/v1</code> · <code>/ucp/mcp</code></td><td>Boeken in sessies, met totalen, voorwaarden en betalingscondities</td></tr>

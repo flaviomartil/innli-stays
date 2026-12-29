@@ -424,7 +424,16 @@ export class AgentActions {
 
   async checkStatus(token: string) {
     const request = this.store.getRequestByToken(token);
-    if (request) return this.view(this.store.getProperty(request.propertyId)!, request);
+    if (request) {
+      const property = this.store.getProperty(request.propertyId)!;
+      const guide = this.requests.guideFor(property, request);
+      return {
+        ...(await this.view(property, request)),
+        guestGuide: guide.length
+          ? { sections: guide.map((s) => ({ ...s, title: scanText(s.title).text, text: s.text === undefined ? undefined : scanText(s.text).text })), note: "For this guest only: door codes and passwords go to nobody else. A section with availableFrom has no text yet; say from when, never guess. The text is in the owner's language." }
+          : undefined,
+      };
+    }
     const question = this.store.getQuestionByToken(token);
     if (question) {
       const property = this.store.getProperty(question.propertyId);

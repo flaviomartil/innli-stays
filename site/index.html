@@ -338,7 +338,35 @@
       <div class="card"><h3>Camper rental</h3><p>Rent out campers and motorhomes the same way: who may drive, kilometres, deposit, insurance packages and the countries the vehicle may go to. The agent checks the driver and the route before it asks, and a checklist tells the owner what must be in order first.</p></div>
       <div class="card"><h3>Stay wishes</h3><p>When a guest finds nothing, the agent leaves an anonymous wish. You see the wishes your stay fits and answer with an offer.</p></div>
       <div class="card"><h3>Card guarantee</h3><p>Optionally a card guarantee on your own Stripe account: authorised at booking, charged only when you confirm.</p></div>
+      <div class="card"><h3>Guest guide</h3><p>Arrival, wifi and house information on the guest's own booking page and through their agent. Door codes appear only shortly before arrival.</p></div>
+      <div class="card"><h3>Price advice that says why</h3><p>Gaps, nights that stay empty, busy periods and what agents search for. Within your own lowest and highest price, and only when you press apply.</p></div>
+      <div class="card"><h3>Cleaning calendar</h3><p>Which room is free when, with same-day arrivals marked. A calendar link without guest names for whoever cleans.</p></div>
       <div class="card"><h3>Answer assistant</h3><p>Answers guest questions at once from your confirmed details and FAQ. No language model, nothing made up. The rest comes to you.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="assistant">
+  <div class="wrap split">
+    <div>
+      <p class="hook">// your own assistant</p>
+      <h2>Your own AI agent works <em>for you</em>, too.</h2>
+      <p class="lede">Connect Claude, ChatGPT or any other agent to your stay. It prepares the day. You decide.</p>
+      <ul class="list">
+        <li><b>Changes wait for your yes.</b> The server holds them, not the agent. Unusual ones always come to your dashboard.</li>
+        <li><b>Its own key, three levels.</b> Only look, propose, or carry out after your yes. Withdraw it at any time.</li>
+        <li><b>Private stays private.</b> It is not given guests' e-mail addresses or phone numbers, nor your door codes.</li>
+        <li><b>Any kind of agent.</b> 23 tools over MCP or REST, OAuth, and a ready-made Claude plugin.</li>
+      </ul>
+      <div class="cta-row"><a class="btn ghost" href="https://github.com/laaielichter/innli-stays/blob/main/docs/host-agents.md">Connect your assistant <span aria-hidden="true">→</span></a></div>
+    </div>
+    <div class="facts" aria-label="Example of what an assistant prepares for the owner">
+      <div class="head"><span>today · your assistant</span><span>status</span></div>
+      <div><span>booking request, 8 to 10 May</span><span class="st u">waits for you</span></div>
+      <div><span>gap of 2 nights: € 95 a night</span><span class="st u">waits for you</span></div>
+      <div><span>answer to a guest about parking</span><span class="st c">approved</span></div>
+      <div><span>guest guide: waste and recycling</span><span class="st c">approved</span></div>
+      <div><span>door code</span><span class="st x">hidden</span></div>
     </div>
   </div>
 </section>
@@ -360,6 +388,7 @@ claude mcp add --transport http innli <span class="s">https://your-stay.example/
       <thead><tr><th>What</th><th>Where</th><th>Why it matters</th></tr></thead>
       <tbody>
         <tr><td>MCP, full and core profile</td><td><code>/mcp</code> · <code>/mcp?profile=core</code></td><td>About 49% less context per turn on the core profile</td></tr>
+        <tr><td>The owner's own agent</td><td><code>/host/mcp</code> · <code>/api/host/v1</code></td><td>A second connection with 23 tools; changes are prepared first and need the owner's yes</td></tr>
         <tr><td>REST with OpenAPI 3.1</td><td><code>/api/agent/v1/openapi.json</code></td><td>The same tools for platforms without MCP</td></tr>
         <tr><td>ACP checkout sessions</td><td><code>/.well-known/acp.json</code> · <code>/acp</code></td><td>The protocol of OpenAI and Stripe, with a card guarantee that is only captured when the host confirms</td></tr>
         <tr><td>UCP lodging booking sessions (draft)</td><td><code>/.well-known/ucp</code> · <code>/ucp/v1</code> · <code>/ucp/mcp</code></td><td>Session-based booking with totals, policies and payment terms</td></tr>

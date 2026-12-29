@@ -224,7 +224,7 @@ export function publicPages(store: Store, catalog: Catalog, requests: RequestSer
       res.status(404).type('html').send(notFound());
       return;
     }
-    res.set('x-robots-tag', 'noindex').type('html').send(statusPage(p, request, guestLang(req, request)));
+    res.set('x-robots-tag', 'noindex').set('cache-control', 'no-store').type('html').send(statusPage(p, request, guestLang(req, request), requests.guideFor(p, request)));
   });
 
   return r;

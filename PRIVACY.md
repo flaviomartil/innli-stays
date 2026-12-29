@@ -24,6 +24,8 @@ An owner who has someone else host the installation (a web developer, a hosting 
 | A shortened hash of the address of an anonymous agent | To limit how many rooms one caller can hold | The connection |
 | Statistics per property: counts of searches, views and requests per agent | The owner's overview | The installation itself. No guest is identified in them |
 
+The guest guide is the owner's text. Door codes and passwords in it are stored readable, because guests have to read them; they are in backups too.
+
 Not stored: card numbers (a payment provider gets a token from the agent platform), passwords of guests (there are none), cookies for tracking, IP addresses in logs or statistics.
 
 Stay wishes are anonymous: hosts see dates, party, wishes and budget, never who the guest is.

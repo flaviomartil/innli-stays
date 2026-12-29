@@ -338,7 +338,35 @@
       <div class="card"><h3>Wohnmobilvermietung</h3><p>Vermieten Sie Camper und Wohnmobile auf dieselbe Weise: wer fahren darf, Kilometer, Kaution, Versicherungspakete und die Länder, in die das Fahrzeug fahren darf. Der Agent prüft Fahrer und Route, bevor er anfragt, und eine Checkliste zeigt dem Vermieter, was zuerst in Ordnung sein muss.</p></div>
       <div class="card"><h3>Aufenthaltswünsche</h3><p>Findet ein Gast nichts, hinterlässt der Agent einen anonymen Wunsch. Sie sehen die Wünsche, zu denen Ihre Unterkunft passt, und antworten mit einem Angebot.</p></div>
       <div class="card"><h3>Kartengarantie</h3><p>Optional eine Kartengarantie über Ihr eigenes Stripe-Konto: bei der Buchung autorisiert, erst belastet, wenn Sie bestätigen.</p></div>
+      <div class="card"><h3>Gästeführer</h3><p>Anreise, WLAN und Hausinformationen auf der eigenen Buchungsseite des Gastes und über seinen Agenten. Türcodes erscheinen erst kurz vor der Anreise.</p></div>
+      <div class="card"><h3>Preisempfehlung mit Begründung</h3><p>Lücken, Nächte, die leer bleiben, gefragte Zeiten und wonach Agenten suchen. Innerhalb Ihres eigenen Mindest- und Höchstpreises und nur, wenn Sie auf Übernehmen klicken.</p></div>
+      <div class="card"><h3>Reinigungskalender</h3><p>Welches Zimmer wann frei wird, mit Anreisen am selben Tag markiert. Ein Kalenderlink ohne Gästenamen für die Reinigung.</p></div>
       <div class="card"><h3>Antwortassistent</h3><p>Beantwortet Gästefragen sofort aus Ihren bestätigten Angaben und FAQ. Kein Sprachmodell, nichts erfunden. Der Rest kommt zu Ihnen.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="assistant">
+  <div class="wrap split">
+    <div>
+      <p class="hook">// Ihr eigener Assistent</p>
+      <h2>Ihr eigener KI-Agent arbeitet auch <em>für Sie</em>.</h2>
+      <p class="lede">Verbinden Sie Claude, ChatGPT oder einen anderen Agenten mit Ihrer Unterkunft. Er bereitet den Tag vor. Sie entscheiden.</p>
+      <ul class="list">
+        <li><b>Änderungen warten auf Ihr Ja.</b> Der Server hält sie zurück, nicht der Agent. Ungewöhnliche landen immer in Ihrem Dashboard.</li>
+        <li><b>Ein eigener Schlüssel, drei Stufen.</b> Nur ansehen, vorschlagen oder nach Ihrem Ja ausführen. Jederzeit widerrufbar.</li>
+        <li><b>Privates bleibt privat.</b> Er bekommt weder E-Mail-Adressen oder Telefonnummern der Gäste noch Ihre Türcodes.</li>
+        <li><b>Jede Art von Agent.</b> 23 Tools über MCP oder REST, OAuth und ein fertiges Claude-Plugin.</li>
+      </ul>
+      <div class="cta-row"><a class="btn ghost" href="https://github.com/laaielichter/innli-stays/blob/main/docs/host-agents.md">Assistenten verbinden <span aria-hidden="true">→</span></a></div>
+    </div>
+    <div class="facts" aria-label="Beispiel dafür, was ein Assistent für den Gastgeber vorbereitet">
+      <div class="head"><span>heute · Ihr Assistent</span><span>Status</span></div>
+      <div><span>Buchungsanfrage, 8. bis 10. Mai</span><span class="st u">wartet auf Sie</span></div>
+      <div><span>Lücke von 2 Nächten: 95 € pro Nacht</span><span class="st u">wartet auf Sie</span></div>
+      <div><span>Antwort an einen Gast zum Parken</span><span class="st c">genehmigt</span></div>
+      <div><span>Gästeführer: Müll und Recycling</span><span class="st c">genehmigt</span></div>
+      <div><span>Türcode</span><span class="st x">verborgen</span></div>
     </div>
   </div>
 </section>
@@ -360,6 +388,7 @@ claude mcp add --transport http innli <span class="s">https://your-stay.example/
       <thead><tr><th>Was</th><th>Wo</th><th>Warum es zählt</th></tr></thead>
       <tbody>
         <tr><td>MCP, Voll- und Kernprofil</td><td><code>/mcp</code> · <code>/mcp?profile=core</code></td><td>Rund 49 % weniger Kontext pro Turn mit dem Kernprofil</td></tr>
+        <tr><td>Der eigene Agent des Gastgebers</td><td><code>/host/mcp</code> · <code>/api/host/v1</code></td><td>Eine zweite Verbindung mit 23 Tools; Änderungen werden erst vorbereitet und brauchen das Ja des Gastgebers</td></tr>
         <tr><td>REST mit OpenAPI 3.1</td><td><code>/api/agent/v1/openapi.json</code></td><td>Dieselben Tools für Plattformen ohne MCP</td></tr>
         <tr><td>ACP-Checkout-Sessions</td><td><code>/.well-known/acp.json</code> · <code>/acp</code></td><td>Das Protokoll von OpenAI und Stripe, mit einer Kartengarantie, die erst eingezogen wird, wenn der Gastgeber bestätigt</td></tr>
         <tr><td>UCP lodging: Buchungssessions (Entwurf)</td><td><code>/.well-known/ucp</code> · <code>/ucp/v1</code> · <code>/ucp/mcp</code></td><td>Sitzungsbasiertes Buchen mit Gesamtbeträgen, Richtlinien und Zahlungsbedingungen</td></tr>

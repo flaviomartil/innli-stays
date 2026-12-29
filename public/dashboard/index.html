@@ -397,6 +397,14 @@
               </form>
               <div id="staff-new" class="small" hidden></div>
             </div>
+            <form class="card" id="guide-form" data-manage>
+              <h2>Gastengids</h2>
+              <p class="muted small">Aankomst, wifi en huisinformatie op één plek. Alleen gasten met een bevestigde boeking zien dit, op hun eigen boekingspagina en via hun AI-agent, tot en met de dag van vertrek.</p>
+              <div id="guide-list"></div>
+              <div class="row"><button type="button" class="btn small" id="guide-add">+ Onderdeel</button><button type="button" class="btn small" id="guide-start">Begin met een voorbeeldlijst</button></div>
+              <label>Codes en wachtwoorden tonen vanaf (dagen voor aankomst)<input type="number" name="revealDays" min="0" max="30" value="3"></label>
+              <button class="btn primary">Gastengids opslaan</button>
+            </form>
             <div class="card" id="assistants-card" data-owner-only>
               <h2>AI-assistenten</h2>
               <p class="muted small">Laat je eigen AI-agent (Claude, ChatGPT of een andere) je verblijf mee beheren: dagoverzicht, aanvragen, vragen, kalender en prijzen. Elke assistent krijgt een eigen sleutel; geef nooit je eigenaarssleutel. E-mailadressen en telefoonnummers van gasten krijgt hij niet te zien.</p>

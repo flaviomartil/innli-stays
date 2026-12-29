@@ -338,7 +338,35 @@
       <div class="card"><h3>キャンピングカーレンタル</h3><p>キャンピングカーも同じ方法で貸し出せます。誰が運転できるか、走行距離、保証金、保険プラン、車両が行ける国。エージェントは依頼の前に運転者とルートを確認し、チェックリストがオーナーに先に整えるべきことを示します。</p></div>
       <div class="card"><h3>宿泊の希望</h3><p>ゲストが何も見つけられなかったとき、エージェントは匿名で希望を残します。あなたの宿に合う希望が表示され、オファーで応えられます。</p></div>
       <div class="card"><h3>カード保証</h3><p>オプションで、あなた自身のStripeアカウントによるカード保証を利用できます。予約時にオーソリを取り、請求はあなたが確定したときだけ行われます。</p></div>
+      <div class="card"><h3>ゲストガイド</h3><p>到着案内、Wi-Fi、館内情報を、ゲスト専用の予約ページとゲストのエージェントで案内します。ドアの暗証番号は到着の直前にだけ表示されます。</p></div>
+      <div class="card"><h3>理由がわかる料金アドバイス</h3><p>予約の隙間、空いたままの夜、混み合う時期、エージェントの検索傾向をもとに提案します。設定した最低・最高料金の範囲内で、適用を押したときだけ変わります。</p></div>
+      <div class="card"><h3>清掃カレンダー</h3><p>どの部屋がいつ空くかを表示し、同日到着には印を付けます。清掃担当者には、ゲスト名を含まないカレンダーリンクを渡せます。</p></div>
       <div class="card"><h3>回答アシスタント</h3><p>確認済みの情報とFAQをもとに、ゲストの質問にすぐ答えます。言語モデルは使わず、作り話もありません。それ以外の質問はあなたに届きます。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="assistant">
+  <div class="wrap split">
+    <div>
+      <p class="hook">// あなた専用のアシスタント</p>
+      <h2>あなた自身のAIエージェントが<em>あなたのため</em>にも働きます。</h2>
+      <p class="lede">Claude、ChatGPT、その他のエージェントを宿に接続できます。準備はエージェントが行い、決めるのはあなたです。</p>
+      <ul class="list">
+        <li><b>変更はあなたの承認を待ちます。</b> 保留するのはエージェントではなくサーバーです。通常と異なる変更は必ずダッシュボードに届きます。</li>
+        <li><b>専用キーと3つの権限。</b> 閲覧のみ、提案、承認後の実行から選べます。いつでも取り消せます。</li>
+        <li><b>プライバシーを守ります。</b> ゲストのメールアドレスや電話番号、ドアの暗証番号は渡しません。</li>
+        <li><b>どんなエージェントでも。</b> MCPまたはRESTで23のツール、OAuth、すぐに使えるClaudeプラグイン。</li>
+      </ul>
+      <div class="cta-row"><a class="btn ghost" href="https://github.com/laaielichter/innli-stays/blob/main/docs/host-agents.md">アシスタントを接続する <span aria-hidden="true">→</span></a></div>
+    </div>
+    <div class="facts" aria-label="アシスタントがオーナーのために準備する内容の例">
+      <div class="head"><span>今日 · あなたのアシスタント</span><span>ステータス</span></div>
+      <div><span>予約リクエスト、5月8日〜10日</span><span class="st u">承認待ち</span></div>
+      <div><span>2泊の空き：1泊95ユーロ</span><span class="st u">承認待ち</span></div>
+      <div><span>駐車場についてのゲストへの返信</span><span class="st c">承認済み</span></div>
+      <div><span>ゲストガイド：ごみとリサイクル</span><span class="st c">承認済み</span></div>
+      <div><span>ドアの暗証番号</span><span class="st x">非表示</span></div>
     </div>
   </div>
 </section>
@@ -360,6 +388,7 @@ claude mcp add --transport http innli <span class="s">https://your-stay.example/
       <thead><tr><th>機能</th><th>場所</th><th>なぜ重要か</th></tr></thead>
       <tbody>
         <tr><td>MCP（フルプロファイルとコアプロファイル）</td><td><code>/mcp</code> · <code>/mcp?profile=core</code></td><td>コアプロファイルでは、1ターンあたりのコンテキストが約49%減ります</td></tr>
+        <tr><td>オーナー自身のエージェント</td><td><code>/host/mcp</code> · <code>/api/host/v1</code></td><td>23のツールを備えた2つ目の接続。変更はまず準備され、オーナーの承認が必要です</td></tr>
         <tr><td>REST（OpenAPI 3.1対応）</td><td><code>/api/agent/v1/openapi.json</code></td><td>MCP非対応のプラットフォームにも同じツールを</td></tr>
         <tr><td>ACPチェックアウトセッション</td><td><code>/.well-known/acp.json</code> · <code>/acp</code></td><td>OpenAIとStripeのプロトコル。カード保証は、ホストが確定したときにだけ決済されます</td></tr>
         <tr><td>UCP宿泊予約セッション（ドラフト）</td><td><code>/.well-known/ucp</code> · <code>/ucp/v1</code> · <code>/ucp/mcp</code></td><td>合計金額、ポリシー、支払い条件を含むセッション型の予約</td></tr>

@@ -2,15 +2,20 @@
 
 Nederlands: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
-## Unreleased
+## 2.3.0 - 2026-12-29
 
 ### The owner's own AI agent
-- A second connection, for the agent of the **owner**: MCP at `/host/mcp`, REST with OpenAPI at `/api/host/v1`, and OAuth 2.1 for apps that ask for access themselves. 21 tools for the daily overview, requests, questions, reviews, stay wishes, the room calendar, prices, the passport and cleaning.
+- A second connection, for the agent of the **owner**: MCP at `/host/mcp`, REST with OpenAPI at `/api/host/v1`, and OAuth 2.1 for apps that ask for access themselves. 23 tools for the daily overview, requests, questions, reviews, stay wishes, the room calendar, prices, the passport, the guest guide and cleaning.
 - **A key per assistant**, made under *Booking & details → AI assistants*, with a level: only look, propose, or carry out after a yes in the conversation. Keys are stored as hashes and can be withdrawn.
 - **Two steps, checked on the server.** A change is prepared with its exact effect and expires after 48 hours. A price far from the normal one, a high discount or a text that contains something suspicious always goes to the owner, whatever the level.
 - Changes to prices and nights can be **put back**. The dashboard shows what every assistant did.
 - An assistant never gets guests' e-mail addresses or phone numbers, and never confirms a fact.
 - A Claude plugin for owners in `agent-kit/host-plugin`. Details: [docs/host-agents.md](docs/host-agents.md).
+
+### Guest guide
+- **Arrival, wifi and house information** in one place, under *Booking & details → Guest guide*, for everyone or per room. Guests with a confirmed booking read it on their booking page, and their agent gets it from `check_status` (`guestGuide`).
+- **Door codes and passwords appear only shortly before arrival** (three days, or what the owner chooses) and everything closes after the day of departure or a cancellation. They are never public, never in an e-mail, and never shown to the owner's assistants.
+- The e-mail before arrival links to the guide.
 
 ### Prices and planning
 - **Price and minimum stay for single dates**, ahead of season and weekend supplement.
@@ -18,7 +23,8 @@ Nederlands: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 - **Cleaning list and calendar** (iCal), same-day arrivals first, without guest names.
 - *Occupancy and revenue* also shows the three months to come.
 
-### Documentation
+### Website and documentation
+- The website shows the owner's assistant, the guest guide and price advice, in all ten languages. The README starts with who INNLI is for and shows the dashboard.
 - A German quick start: [docs/README.de.md](docs/README.de.md). Thanks to @victorvlr.
 
 ### Fixed

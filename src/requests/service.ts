@@ -4,6 +4,7 @@ import type { ErrorCode } from '../agentErrors.ts';
 import { track } from '../analytics/funnel.ts';
 import { CatalogError, stayPolicies, type Catalog } from '../catalog.ts';
 import { addDays, stayNights } from '../domain/dates.ts';
+import { guideForStay } from '../domain/guestGuide.ts';
 import { isCamperRental, rentalBlockers, rentalOpenQuestions } from '../domain/rental.ts';
 import { DEFAULT_BOOKING_RULES, type BookingRequest, type BookingRules, type Driver, type Language, type Property, type Quote } from '../domain/types.ts';
 import { currentLang, defaultLang, formatDate, LOCALE, money, ownerLang, t, type Lang } from '../i18n/index.ts';
@@ -574,6 +575,12 @@ export class RequestService {
     return request;
   }
 
+  /** The guest guide as this guest may read it today, at the place of the stay. */
+  guideFor(property: Property, r: BookingRequest, now = new Date()) {
+    const day = now.toLocaleDateString('en-CA', { timeZone: timeZoneOf(property) });
+    return guideForStay(property.guestGuide, { status: r.status, checkin: r.checkin, checkout: r.checkout, anonymised: Boolean(r.anonymisedAt), unitIds: this.members(property, r).filter((m) => m.status === 'accepted').map((m) => m.unitId) }, day);
+  }
+
   /**
    * Housekeeping, run periodically: expire unanswered requests (releasing their
    * hold), remind owners of open requests, and send guests a pre-arrival message.
@@ -637,7 +644,7 @@ export class RequestService {
           to: r.guest.email,
           replyTo: property.contactEmail,
           subject: t('mail.preArrival.subject', { property: property.name }, g),
-          text: t('mail.preArrival.body', { dear: t('mail.dear', { name: r.guest.name }, g), property: property.name, summary: this.summary(property, r, g), details, unpaid, statusUrl: this.statusUrl(r), seeYou: t('mail.seeYou', {}, g) }, g),
+          text: t('mail.preArrival.body', { dear: t('mail.dear', { name: r.guest.name }, g), property: property.name, summary: this.summary(property, r, g), details, guide: this.guideFor(property, r, now).length ? t('mail.guide', { url: this.statusUrl(r) }, g) : '', unpaid, statusUrl: this.statusUrl(r), seeYou: t('mail.seeYou', {}, g) }, g),
         });
       }
     }

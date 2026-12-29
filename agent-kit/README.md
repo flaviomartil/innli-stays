@@ -54,6 +54,11 @@ npm run demo:intl                                   # sample stays at http://loc
 node agent-kit/examples/book-a-stay.mjs "Tuscany"   # add --book to send the request
 ```
 
+## New in 2.3
+
+- **`guestGuide` in `check_status`.** After the host confirmed, your guest's arrival, wifi and house information. A section with `availableFrom` opens on that day: say so, and check again then.
+- **A connection for the owner's agent**: see [Plugin for owners](#plugin-for-owners).
+
 ## New after 2.1
 
 - **Camper rental.** `search_stays({ kind: "camper" })`, then pass `driver` to `get_quote` and read `rental` in the answer (kilometres, deposit, insurance, whether this driver may rent the vehicle).

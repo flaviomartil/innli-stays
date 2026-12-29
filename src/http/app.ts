@@ -35,7 +35,7 @@ import { WishService } from '../requests/wishes.ts';
 import { agentReport, googleBusinessExport } from '../analytics/reports.ts';
 import { publicPages } from '../web/routes.ts';
 import { createMcpServer, parseProfile, runTool, toolHandlers, TOOLS, type ToolName } from '../mcp/server.ts';
-import { applyPatch, createProperty, createUnit, ownerView, propertyPatchSchema, unitSchema } from '../properties.ts';
+import { applyPatch, createProperty, createUnit, guestGuideSchema, newGuideSectionId, ownerView, propertyPatchSchema, unitSchema } from '../properties.ts';
 import { auditWebsite } from '../readiness/audit.ts';
 import { extractFromHtml } from '../readiness/extract.ts';
 import { buildJsonLd, publicFacts } from '../readiness/jsonld.ts';
@@ -726,6 +726,20 @@ export function createApp(opts: AppOptions) {
     res.json({ property: ownerView(p), completeness: completeness(p) });
   });
 
+  /** Arrival and house information for guests with a confirmed booking. */
+  ownerApi.put('/guest-guide', (req, res) => {
+    const p = owner(req);
+    const guide = guestGuideSchema.parse(req.body);
+    const unknown = guide.sections.find((s) => s.unitId && !p.units.some((u) => u.id === s.unitId));
+    if (unknown) {
+      res.status(400).json({ error: t('own.unitNotFound') });
+      return;
+    }
+    p.guestGuide = guide.sections.length ? { revealDays: guide.revealDays, sections: guide.sections.map((s) => ({ ...s, id: s.id ?? newGuideSectionId() })) } : undefined;
+    store.saveProperty(p);
+    res.json({ guestGuide: p.guestGuide ?? null, agentTextWarnings: ownerView(p).agentTextWarnings });
+  });
+
   ownerApi.put('/facts/:key', (req, res) => {
     const p = owner(req);
     const unitId = typeof req.body.unitId === 'string' ? req.body.unitId : undefined;
@@ -865,6 +879,7 @@ export function createApp(opts: AppOptions) {
   ownerApi.delete('/units/:unitId', (req, res) => {
     const p = owner(req);
     p.units = p.units.filter((u) => u.id !== req.params.unitId);
+    if (p.guestGuide) p.guestGuide.sections = p.guestGuide.sections.filter((s) => s.unitId !== req.params.unitId);
     if (p.booking.connector.kind === 'ical') delete p.booking.connector.calendars[req.params.unitId];
     store.saveProperty(p);
     res.status(204).end();

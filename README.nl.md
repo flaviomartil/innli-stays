@@ -55,9 +55,10 @@ Naast de agents van gasten kun je **een eigen agent** koppelen, van elke soort: 
 
 - **Een eigen sleutel per assistent**, met drie niveaus: alleen kijken, voorstellen (jij keurt goed in het dashboard) of uitvoeren na jouw ja in het gesprek. Intrekken kan altijd.
 - **De server bewaakt de goedkeuring**, niet de agent. Opvallende wijzigingen gaan altijd langs jou, en prijzen en nachten zijn terug te zetten.
-- **E-mailadressen en telefoonnummers van gasten krijgt hij niet.**
+- **E-mailadressen en telefoonnummers van gasten krijgt hij niet**, en je deurcodes ook niet.
 - **Prijsadvies met de reden erbij**, binnen je eigen laagste en hoogste prijs.
 - **Een schoonmaakagenda** (iCal) zonder gastnamen.
+- **Een gastengids** met aankomst, wifi en huisinformatie voor gasten met een bevestigde boeking. Codes verschijnen pas kort voor aankomst.
 
 Uitleg: [docs/nl/eigen-assistent.md](docs/nl/eigen-assistent.md).
 
