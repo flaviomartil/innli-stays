@@ -621,7 +621,7 @@ export function createApp(opts: AppOptions) {
       return;
     }
     const { property, ownerKey } = createProperty({ name: input.name, type: pack?.type ?? input.type, address: { city: input.city, country: input.country.toUpperCase() } });
-    if (input.language) property.language = input.language;
+    property.language = input.language ?? currentLang();
     if (input.contactEmail) property.contactEmail = input.contactEmail;
     if (input.website) property.website = input.website;
     property.booking = { connector: { kind: 'manual' } };

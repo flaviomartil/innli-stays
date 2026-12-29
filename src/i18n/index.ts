@@ -15,10 +15,25 @@ export const LANG_NAMES: Record<Lang, string> = { nl: 'Nederlands', en: 'English
 
 export const isLang = (v: unknown): v is Lang => typeof v === 'string' && (LANGS as readonly string[]).includes(v);
 
+let installationLang: Lang = 'nl';
+
 /** Language of the installation (owner dashboard, e-mails to the owner, pages without a preference). */
 export function defaultLang(): Lang {
   const v = process.env.INNLI_LANG;
-  return isLang(v) ? v : 'nl';
+  return isLang(v) ? v : installationLang;
+}
+
+/**
+ * Chooses the installation language at start, for when INNLI_LANG is not set. A new installation follows the language
+ * of the computer, with English for every language INNLI does not have. An existing one keeps the language of its first
+ * property; one from before that was stored stays Dutch, as it was.
+ */
+export function chooseInstallationLang(properties: { language?: string }[], systemLocale = Intl.DateTimeFormat().resolvedOptions().locale): Lang {
+  const system = systemLocale.slice(0, 2).toLowerCase();
+  const stored = properties[0]?.language;
+  if (properties.length) installationLang = isLang(stored) ? stored : 'nl';
+  else installationLang = isLang(system) ? system : 'en';
+  return installationLang;
 }
 
 export function agentLang(): Lang {

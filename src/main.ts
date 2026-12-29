@@ -4,7 +4,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { buildServices, loadConfig } from './config.ts';
 import { seedDemo } from './demo/seed.ts';
-import { defaultLang } from './i18n/index.ts';
+import { chooseInstallationLang, defaultLang } from './i18n/index.ts';
 import { startGuideRegistration } from './directory/register.ts';
 import { createApp } from './http/app.ts';
 import { createMailer } from './requests/mailer.ts';
@@ -18,6 +18,8 @@ const tx = (nl: string, en: string) => (defaultLang() === 'nl' ? nl : en);
 const { store, fetcher, catalog } = buildServices(config);
 const dataDir = dirname(config.dataFile);
 mkdirSync(dataDir, { recursive: true });
+// The sample stays come in Dutch (1) or in English (intl).
+chooseInstallationLang(config.demo ? [{ language: process.env.INNLI_DEMO === 'intl' ? 'en' : 'nl' }] : store.listProperties());
 
 if (config.demo && store.listProperties().length === 0) {
   const creds = seedDemo(store, config.publicUrl, { international: process.env.INNLI_DEMO === 'intl', hotel: true, campers: true });

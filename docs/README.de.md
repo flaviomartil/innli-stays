@@ -10,10 +10,10 @@ Voraussetzung: Node.js 22.18 oder neuer. TypeScript läuft direkt, ohne Build-Sc
 
 ```bash
 npm install --omit=dev
-INNLI_LANG=en npm start      # zeigt einen Installationscode; öffnen Sie http://localhost:3000/dashboard/
+npm start                    # zeigt einen Installationscode; öffnen Sie http://localhost:3000/dashboard/
 ```
 
-Für eine deutschsprachige Installation ersetzen Sie im Startbefehl `INNLI_LANG=en` durch `INNLI_LANG=de`.
+Die Installation folgt der Sprache Ihres Computers. Mit `INNLI_LANG=de npm start` wählen Sie Deutsch selbst.
 
 Der Assistent im Browser fragt nach dem Installationscode, Ihrem Namen, der Sprache Ihrer Texte und Ihrem ersten Zimmer. Danach erhalten Sie Ihren Inhaber-Schlüssel. Als Nächstes: [docs/owner-guide.md](owner-guide.md) (englisch). Um INNLI rund um die Uhr für Agenten erreichbar zu machen, siehe [docs/hosting.md](hosting.md) (englisch).
 
@@ -45,7 +45,7 @@ Die wichtigsten Variablen (die vollständige Liste steht in der [englischen READ
 |---|---|---|
 | `PORT` / `HOST` | `3000` / `0.0.0.0` | Port und Host der Anwendung |
 | `INNLI_PUBLIC_URL` | `http://localhost:$PORT` | Basis-URL für Buchungslinks und Seiten |
-| `INNLI_LANG` | `nl` | Installationssprache (`nl`, `en`, `de`, `fr`) |
+| `INNLI_LANG` | Sprache des Computers, sonst `en` | Installationssprache (`nl`, `en`, `de`, `fr`) |
 | `INNLI_DATA` | `data/innli.json` | Datendatei. Sichern Sie den ganzen Ordner. |
 | `INNLI_ADMIN_KEY` | – | Erforderlich für `/api/admin` |
 | `INNLI_REQUIRE_AGENT_KEY` | – | `1` = nur Agenten mit Schlüssel dürfen die MCP-Verbindung nutzen |

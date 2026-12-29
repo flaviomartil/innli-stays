@@ -16,7 +16,7 @@ import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { loadConfig } from './config.ts';
 import { hashKey, newKey } from './http/auth.ts';
-import { defaultLang } from './i18n/index.ts';
+import { chooseInstallationLang, defaultLang } from './i18n/index.ts';
 import { describeLicense, verifyLicense } from './licensing/license.ts';
 import { PROPERTY_TYPES } from './domain/types.ts';
 import { createProperty } from './properties.ts';
@@ -24,6 +24,7 @@ import { Store } from './store.ts';
 
 const config = loadConfig();
 const store = new Store(config.dataFile);
+chooseInstallationLang(store.listProperties());
 const [command = 'help', ...args] = process.argv.slice(2);
 /** Messages follow the installation language (INNLI_LANG): Dutch, otherwise English. */
 const tx = (nl: string, en: string) => (defaultLang() === 'nl' ? nl : en);
