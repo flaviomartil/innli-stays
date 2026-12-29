@@ -40,7 +40,7 @@ Any other agent can use the same connection: MCP at `/host/mcp`, REST with OpenA
 
 ## MCP registry
 
-`server.json` describes INNLI for the MCP registry as `io.github.laaielichter/innli`: the npm package `innli-stays` (stdio, `innli-mcp`) and a remote Streamable HTTP endpoint on any installation.
+`server.json` describes INNLI for the MCP registry as `io.github.laaielichter/innli`: the npm package `innli-stays` (stdio, `npx innli-stays mcp`) and a remote Streamable HTTP endpoint on any installation. The workflow *MCP Registry* lists a version there once it is on npm.
 
 ## Examples
 
@@ -76,7 +76,7 @@ node agent-kit/examples/book-a-stay.mjs "Tuscany"   # add --book to send the req
 - **Signed callbacks, the standard way.** Status callbacks carry `Content-Digest`, `Signature-Input` and `Signature` (RFC 9421) next to the signature in the body.
 
 - **Through the INNLI guide too.** The guide verifies your signature and passes it on, signed, to each installation: you stay verified and your limits are your own.
-- **Conformance check.** `npx innli-conformance https://stay.example` runs 14 read-only checks against any installation.
+- **Conformance check.** `npx innli-stays conformance https://stay.example` runs 14 read-only checks against any installation.
 
 Details: [docs/agents-2.1.md](../docs/agents-2.1.md).
 

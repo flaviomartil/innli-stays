@@ -82,7 +82,7 @@
   "Found without being told where to look": "不用告诉对方去哪找，也能被发现",
   "// open standards, no lock-in": "// 开放标准，不被锁定",
   "Speaks what agent platforms <em>speak</em>.": "智能体平台<em>说</em>什么，它就说什么。",
-  "The specifications are open and the agent kit is MIT-licensed. Check any installation yourself with <code>npx innli-conformance https://your-stay.example</code>: 14 read-only checks, nothing is booked.": "规范是开放的，智能体工具包采用 MIT 许可。用 <code>npx innli-conformance https://your-stay.example</code> 就能亲自检查任何一处部署：14 项只读检查，不会产生任何预订。",
+  "The specifications are open and the agent kit is MIT-licensed. Check any installation yourself with <code>npx innli-stays conformance https://your-stay.example</code>: 14 read-only checks, nothing is booked.": "规范是开放的，智能体工具包采用 MIT 许可。用 <code>npx innli-stays conformance https://your-stay.example</code> 就能亲自检查任何一处部署：14 项只读检查，不会产生任何预订。",
   "// using innli": "// 使用 innli",
   "Free to run. <em>Open</em> to build on.": "免费运行，<em>开放</em>扩展。",
   "INNLI takes no cut of a booking and sells no data. Hosts run it for free; companies can license it, or take the whole project further.": "INNLI 不从预订中抽成，也不出售数据。房东免费运行；企业可以购买授权，或者接手整个项目继续发展。",

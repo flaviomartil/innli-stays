@@ -17,4 +17,4 @@ Steps, or the tool call and its arguments. Remove guest names, e-mail addresses 
 - Agent or client, if relevant:
 
 **Conformance check** (optional, read-only)
-Output of `npx innli-conformance https://your-address`:
+Output of `npx innli-stays conformance https://your-address`:

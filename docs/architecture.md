@@ -71,7 +71,7 @@ More in [SECURITY.md](../SECURITY.md).
 
 ## Running it
 
-- **One process, one data folder.** Health at `/health`; a conformance check for a running installation (`npx innli-conformance <address>`).
+- **One process, one data folder.** Health at `/health`; a conformance check for a running installation (`npx innli-stays conformance <address>`).
 - **Configuration** through environment variables only (`src/config.ts`).
 - **Releases**: one workflow builds the zips, the Docker image (x86 and ARM) and the npm package from one version number.
 - **Measured**: 300 properties and 200,000 events on one process ([performance.md](performance.md)).

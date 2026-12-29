@@ -82,7 +82,7 @@
   "Found without being told where to look": "Localizable sin que nadie indique dónde buscar",
   "// open standards, no lock-in": "// estándares abiertos, sin ataduras",
   "Speaks what agent platforms <em>speak</em>.": "Habla lo que <em>hablan</em> las plataformas de agentes.",
-  "The specifications are open and the agent kit is MIT-licensed. Check any installation yourself with <code>npx innli-conformance https://your-stay.example</code>: 14 read-only checks, nothing is booked.": "Las especificaciones son abiertas y el kit para agentes tiene licencia MIT. Comprueba tú mismo cualquier instalación con <code>npx innli-conformance https://your-stay.example</code>: 14 comprobaciones de solo lectura, no se reserva nada.",
+  "The specifications are open and the agent kit is MIT-licensed. Check any installation yourself with <code>npx innli-stays conformance https://your-stay.example</code>: 14 read-only checks, nothing is booked.": "Las especificaciones son abiertas y el kit para agentes tiene licencia MIT. Comprueba tú mismo cualquier instalación con <code>npx innli-stays conformance https://your-stay.example</code>: 14 comprobaciones de solo lectura, no se reserva nada.",
   "// using innli": "// usar innli",
   "Free to run. <em>Open</em> to build on.": "Gratis para usarlo. <em>Abierto</em> para ampliarlo.",
   "INNLI takes no cut of a booking and sells no data. Hosts run it for free; companies can license it, or take the whole project further.": "INNLI no se queda con ninguna parte de la reserva ni vende datos. Los anfitriones lo usan gratis; las empresas pueden licenciarlo o llevar todo el proyecto más lejos.",

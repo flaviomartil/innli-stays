@@ -97,7 +97,7 @@
   "Found without being told where to look",
   "// open standards, no lock-in",
   "Speaks what agent platforms <em>speak</em>.",
-  "The specifications are open and the agent kit is MIT-licensed. Check any installation yourself with <code>npx innli-conformance https://your-stay.example</code>: 14 read-only checks, nothing is booked.",
+  "The specifications are open and the agent kit is MIT-licensed. Check any installation yourself with <code>npx innli-stays conformance https://your-stay.example</code>: 14 read-only checks, nothing is booked.",
   "// using innli",
   "Free to run. <em>Open</em> to build on.",
   "INNLI takes no cut of a booking and sells no data. Hosts run it for free; companies can license it, or take the whole project further.",

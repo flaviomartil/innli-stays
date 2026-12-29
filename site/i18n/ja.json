@@ -82,7 +82,7 @@
   "Found without being told where to look": "場所を教えなくても、見つけてもらえます",
   "// open standards, no lock-in": "// オープン標準、ロックインなし",
   "Speaks what agent platforms <em>speak</em>.": "エージェントプラットフォームと<em>同じ言葉</em>を話します。",
-  "The specifications are open and the agent kit is MIT-licensed. Check any installation yourself with <code>npx innli-conformance https://your-stay.example</code>: 14 read-only checks, nothing is booked.": "仕様は公開されており、エージェントキットはMITライセンスです。<code>npx innli-conformance https://your-stay.example</code> で、どのインストールでもご自身で検証できます。読み取り専用のチェックが14項目あり、予約は一切行われません。",
+  "The specifications are open and the agent kit is MIT-licensed. Check any installation yourself with <code>npx innli-stays conformance https://your-stay.example</code>: 14 read-only checks, nothing is booked.": "仕様は公開されており、エージェントキットはMITライセンスです。<code>npx innli-stays conformance https://your-stay.example</code> で、どのインストールでもご自身で検証できます。読み取り専用のチェックが14項目あり、予約は一切行われません。",
   "// using innli": "// innli を使う",
   "Free to run. <em>Open</em> to build on.": "無料で動かせて、<em>オープン</em>だから拡張もできます。",
   "INNLI takes no cut of a booking and sells no data. Hosts run it for free; companies can license it, or take the whole project further.": "INNLIは予約から一切取り分を取らず、データも販売しません。ホストは無料で運用でき、企業はライセンスを取得するか、プロジェクト全体を引き継いで発展させることができます。",

@@ -51,7 +51,7 @@ Everything here can be reproduced from the repository.
 | 275 automated tests pass, including end-to-end flows over MCP, REST, ACP and UCP | `npm test` |
 | Types are strict and clean | `npm run typecheck` |
 | The npm package installs and starts | `npm run smoke:npm` |
-| A running installation behaves as agents expect | `npx innli-conformance <address>`: 14 read-only checks |
+| A running installation behaves as agents expect | `npx innli-stays conformance <address>`: 14 read-only checks |
 | Token cost per turn and per answer | `npm run measure` |
 | The text guard catches the labelled injection cases | `npm run research:injection` |
 | Performance figures | `npm run bench` |

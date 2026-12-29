@@ -41,6 +41,7 @@ const MAY_USE: Record<string, string[]> = {
   // Start-up and tools.
   'config.ts': ['catalog.ts', 'connectors', 'http', 'store.ts'],
   demo: ['agent', 'booking', 'domain', 'http', 'properties.ts', 'store.ts'],
+  'start.ts': ['conformance.ts', 'main.ts', 'mcp'],
   'main.ts': ['analytics', 'backup.ts', 'config.ts', 'demo', 'directory', 'http', 'i18n', 'payments', 'requests'],
   'cli.ts': ['config.ts', 'domain', 'http', 'i18n', 'licensing', 'properties.ts', 'store.ts'],
   'conformance.ts': ['agent', 'security'],

@@ -28,6 +28,8 @@ Nederlands: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 - A German quick start: [docs/README.de.md](docs/README.de.md). Thanks to @victorvlr.
 
 ### Fixed
+- `npx innli-conformance` did not exist as a package, and the installed command did nothing. It is now **`npx innli-stays conformance <address>`**, and the installed `innli-conformance` works.
+- `npx innli-stays mcp` starts the MCP server over stdio, so MCP clients can start INNLI from its package name. The entry for the MCP registry is ready for it.
 - A `;` in a guest or room name was not escaped in the booking calendar (iCal), which some calendar apps read as the end of the field.
 - A test of the monthly figures failed in the last days of a month.
 

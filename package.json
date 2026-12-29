@@ -36,8 +36,8 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "bin": {
-    "innli-stays": "build/main.js",
-    "innli": "build/main.js",
+    "innli-stays": "build/start.js",
+    "innli": "build/start.js",
     "innli-admin": "build/cli.js",
     "innli-mcp": "build/mcp/stdio.js",
     "innli-conformance": "build/conformance.js"

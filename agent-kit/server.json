@@ -1,8 +1,8 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.laaielichter/innli",
   "title": "INNLI stays",
-  "description": "Independent stays whose hosts verify their own data: search, live availability, full prices, consent-based booking requests and stay wishes.",
+  "description": "Book B&Bs, holiday homes, small hotels and campers whose hosts confirm their own facts.",
   "version": "2.3.0",
   "websiteUrl": "https://github.com/laaielichter/innli-stays",
   "repository": {
@@ -34,6 +34,14 @@
           "name": "INNLI_DATA",
           "description": "Path to the INNLI data file (default: data/innli.json in the working directory)",
           "isRequired": false
+        }
+      ],
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "runtimeHint": "npx",
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
         }
       ]
     }

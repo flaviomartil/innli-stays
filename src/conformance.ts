@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { generateKeyPairSync } from 'node:crypto';
+import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
@@ -11,7 +12,7 @@ import { verifyRecord } from './security/signing.ts';
  * expect from an INNLI installation? It only reads and never books, so it is
  * safe to run against a live installation:
  *
- *   npx innli-conformance https://stay.example
+ *   npx innli-stays conformance https://stay.example
  *
  * Every check names what an agent relies on. Exit code 1 when one fails.
  */
@@ -206,13 +207,16 @@ export function report(checks: Check[]): string {
   return [...lines, '', failed ? `${failed} of ${checks.length} checks failed.` : `All ${checks.length} checks passed.`].join('\n');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const url = process.argv[2];
+export async function main(args: string[]): Promise<void> {
+  const [url, agentKey] = args;
   if (!url || !/^https?:\/\//.test(url)) {
-    console.error('Usage: innli-conformance <https://address-of-an-installation> [agent key]\nReads only; nothing is booked.');
+    console.error('Usage: npx innli-stays conformance <https://address-of-an-installation> [agent key]\nReads only; nothing is booked.');
     process.exit(2);
   }
-  const checks = await runConformance(url, { agentKey: process.argv[3] ?? process.env.INNLI_AGENT_KEY });
+  const checks = await runConformance(url, { agentKey: agentKey ?? process.env.INNLI_AGENT_KEY });
   console.log(report(checks));
   process.exit(checks.some((c) => !c.ok) ? 1 : 0);
 }
+
+// Installed commands are links, so compare the real path.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) await main(process.argv.slice(2));
