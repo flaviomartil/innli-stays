@@ -5,6 +5,8 @@ Nederlands: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 ## Unreleased
 
 - A new version on `main` is now released by itself: GitHub release, npm and Docker.
+- The start-up text of a new installation follows the language of the computer, and is in English for every language INNLI does not have. It was Dutch unless you set `INNLI_LANG`. Existing installations keep the language they have.
+- The README opens with a moving demo.
 - The contributing guide points to about 100 issues, sorted from starter to hard.
 
 ## 2.3.0 - 2026-12-29

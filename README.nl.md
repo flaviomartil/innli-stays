@@ -118,7 +118,7 @@ npm run bench       # prestaties meten (300 accommodaties, 200.000 gebeurtenisse
 |---|---|---|
 | `PORT` / `HOST` | `3000` / `0.0.0.0` | |
 | `INNLI_PUBLIC_URL` | `http://localhost:$PORT` | Basis voor boekingslinks (`/r/…`) |
-| `INNLI_LANG` | `nl` | Taal van de installatie: console, e-mails aan eigenaren zonder taal, pagina's zonder browservoorkeur (`nl`, `en`, `de`, `fr`) |
+| `INNLI_LANG` | taal van de computer, anders `en` | Taal van de installatie: console, e-mails aan eigenaren zonder taal, pagina's zonder browservoorkeur (`nl`, `en`, `de`, `fr`) |
 | `INNLI_AGENT_LANG` | `en` | Taal van teksten voor agents |
 | `INNLI_DATA` | `data/innli.json` | Gegevensbestand; aanvragen, gebeurtenissen enz. staan ernaast in `innli.*.jsonl`. Back-up = de hele map. |
 | `INNLI_ADMIN_KEY` | – | Vereist voor `/api/admin` (accommodaties en agentsleutels aanmaken) |

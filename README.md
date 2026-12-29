@@ -16,7 +16,9 @@ Self-hosted. Your own prices. No commission.
 
 [**Website**](https://laaielichter.github.io/innli-stays/) · [Quick start](#quick-start) · [For agent builders](docs/agent-integration.md) · [Owner guide](docs/owner-guide.md) · [Changelog](CHANGELOG.md) · [Nederlands](README.nl.md) · [Deutsch](docs/README.de.md)
 
-<a href="https://laaielichter.github.io/innli-stays/"><img src="site/og.png" alt="A guest's AI agent asks for a quiet, dog-friendly B&B. The stay answers through INNLI with confirmed facts and is booked direct." width="820"></a>
+<a href="https://laaielichter.github.io/innli-stays/#demo"><img src="site/demo.gif" alt="A guest's AI agent searches for a B&B that takes a dog, asks about the garden, gets the price and books after the guest says yes. The host accepts in the dashboard." width="820"></a>
+
+<sub>Real calls and answers on the sample stays, 3.5 times faster. <a href="https://laaielichter.github.io/innli-stays/#demo">Watch it at normal speed</a>.</sub>
 
 </div>
 
@@ -111,7 +113,7 @@ Requires Node.js 22.18 or newer. TypeScript runs directly, without a build step.
 
 ```bash
 npm install --omit=dev
-INNLI_LANG=en npm start      # shows an installation code; open http://localhost:3000/dashboard/
+npm start                    # shows an installation code; open http://localhost:3000/dashboard/
 ```
 
 The browser wizard asks for the installation code, your name, the language of your texts and your first room. It then gives you your owner key. Next: [docs/owner-guide.md](docs/owner-guide.md). To make INNLI reachable for agents 24/7 at the lowest cost, see [docs/hosting.md](docs/hosting.md).
@@ -142,7 +144,7 @@ Then ask, for example: *"Find a quiet farm stay in Tuscany for three nights in M
 |---|---|---|
 | `PORT` / `HOST` | `3000` / `0.0.0.0` | |
 | `INNLI_PUBLIC_URL` | `http://localhost:$PORT` | Base for booking links and pages |
-| `INNLI_LANG` | `nl` | Installation language: console, e-mails to owners without a language, pages without a browser preference (`nl`, `en`, `de`, `fr`) |
+| `INNLI_LANG` | language of the computer, else `en` | Installation language: console, e-mails to owners without a language, pages without a browser preference (`nl`, `en`, `de`, `fr`) |
 | `INNLI_AGENT_LANG` | `en` | Language of agent-facing text |
 | `INNLI_DATA` | `data/innli.json` | Data file. Requests, events and so on sit next to it in `innli.*.jsonl`. Back up the whole folder. |
 | `INNLI_ADMIN_KEY` | – | Required for `/api/admin` |
