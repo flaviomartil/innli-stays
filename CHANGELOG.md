@@ -18,6 +18,9 @@ Nederlands: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 - **Cleaning list and calendar** (iCal), same-day arrivals first, without guest names.
 - *Occupancy and revenue* also shows the three months to come.
 
+### Documentation
+- A German quick start: [docs/README.de.md](docs/README.de.md). Thanks to @victorvlr.
+
 ### Fixed
 - A `;` in a guest or room name was not escaped in the booking calendar (iCal), which some calendar apps read as the end of the field.
 - A test of the monthly figures failed in the last days of a month.
