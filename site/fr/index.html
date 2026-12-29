@@ -338,7 +338,35 @@
       <div class="card"><h3>Location de camping-cars</h3><p>Louez des camping-cars et des vans de la même manière : qui peut conduire, kilomètres, caution, formules d'assurance et pays où le véhicule peut aller. L'agent vérifie le conducteur et l'itinéraire avant de demander, et une liste de contrôle indique au propriétaire ce qui doit être en ordre d'abord.</p></div>
       <div class="card"><h3>Souhaits de séjour</h3><p>Quand un voyageur ne trouve rien, l'agent laisse un souhait anonyme. Vous voyez les souhaits auxquels votre hébergement correspond et vous répondez par une offre.</p></div>
       <div class="card"><h3>Garantie par carte</h3><p>En option, une garantie par carte sur votre propre compte Stripe : autorisée à la réservation, débitée seulement quand vous confirmez.</p></div>
+      <div class="card"><h3>Guide du séjour</h3><p>Arrivée, wifi et informations sur la maison, sur la page de réservation du client et via son agent. Les codes d'accès n'apparaissent que peu avant l'arrivée.</p></div>
+      <div class="card"><h3>Des conseils de prix expliqués</h3><p>Les trous, les nuits qui restent vides, les périodes chargées et ce que cherchent les agents. Entre vos propres prix minimum et maximum, et seulement quand vous cliquez sur appliquer.</p></div>
+      <div class="card"><h3>Calendrier de ménage</h3><p>Quelle chambre se libère et quand, avec les arrivées du même jour signalées. Un lien de calendrier sans nom de client pour la personne qui fait le ménage.</p></div>
       <div class="card"><h3>Assistant de réponse</h3><p>Répond aussitôt aux questions des voyageurs à partir de vos informations confirmées et de votre FAQ. Pas de modèle de langage, rien d'inventé. Le reste vous est transmis.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="assistant">
+  <div class="wrap split">
+    <div>
+      <p class="hook">// votre propre assistant</p>
+      <h2>Votre propre agent IA travaille aussi <em>pour vous</em>.</h2>
+      <p class="lede">Connectez Claude, ChatGPT ou tout autre agent à votre hébergement. Il prépare la journée. Vous décidez.</p>
+      <ul class="list">
+        <li><b>Les changements attendent votre oui.</b> C'est le serveur qui les retient, pas l'agent. Les cas inhabituels arrivent toujours dans votre tableau de bord.</li>
+        <li><b>Sa propre clé, trois niveaux.</b> Consulter, proposer, ou exécuter après votre oui. Révocable à tout moment.</li>
+        <li><b>Le privé reste privé.</b> Il ne reçoit ni les adresses e-mail ou numéros de téléphone des clients, ni vos codes d'accès.</li>
+        <li><b>Tout type d'agent.</b> 23 outils via MCP ou REST, OAuth, et un plugin Claude prêt à l'emploi.</li>
+      </ul>
+      <div class="cta-row"><a class="btn ghost" href="https://github.com/laaielichter/innli-stays/blob/main/docs/host-agents.md">Connecter votre assistant <span aria-hidden="true">→</span></a></div>
+    </div>
+    <div class="facts" aria-label="Exemple de ce qu'un assistant prépare pour le propriétaire">
+      <div class="head"><span>aujourd'hui · votre assistant</span><span>statut</span></div>
+      <div><span>demande de réservation, du 8 au 10 mai</span><span class="st u">vous attend</span></div>
+      <div><span>trou de 2 nuits : 95 € la nuit</span><span class="st u">vous attend</span></div>
+      <div><span>réponse à un client sur le parking</span><span class="st c">approuvé</span></div>
+      <div><span>guide du séjour : tri des déchets</span><span class="st c">approuvé</span></div>
+      <div><span>code d'accès</span><span class="st x">masqué</span></div>
     </div>
   </div>
 </section>
@@ -360,6 +388,7 @@ claude mcp add --transport http innli <span class="s">https://your-stay.example/
       <thead><tr><th>Quoi</th><th>Où</th><th>Pourquoi c'est important</th></tr></thead>
       <tbody>
         <tr><td>MCP, profil complet et profil de base</td><td><code>/mcp</code> · <code>/mcp?profile=core</code></td><td>Environ 49 % de contexte en moins par tour avec le profil de base</td></tr>
+        <tr><td>L'agent du propriétaire</td><td><code>/host/mcp</code> · <code>/api/host/v1</code></td><td>Une deuxième connexion avec 23 outils ; les changements sont d'abord préparés et demandent le oui du propriétaire</td></tr>
         <tr><td>REST avec OpenAPI 3.1</td><td><code>/api/agent/v1/openapi.json</code></td><td>Les mêmes outils pour les plateformes sans MCP</td></tr>
         <tr><td>Sessions de paiement ACP</td><td><code>/.well-known/acp.json</code> · <code>/acp</code></td><td>Le protocole d'OpenAI et de Stripe, avec une garantie par carte qui n'est débitée que lorsque l'hôte confirme</td></tr>
         <tr><td>UCP lodging : sessions de réservation (brouillon)</td><td><code>/.well-known/ucp</code> · <code>/ucp/v1</code> · <code>/ucp/mcp</code></td><td>Réservation par session, avec totaux, politiques et conditions de paiement</td></tr>
@@ -383,7 +412,7 @@ claude mcp add --transport http innli <span class="s">https://your-stay.example/
   <div class="wrap">
     <p class="hook">// standards ouverts, aucune dépendance</p>
     <h2>Parle la langue que <em>parlent</em> les plateformes d'agents.</h2>
-    <p class="sub">Les spécifications sont ouvertes et le kit pour agents est sous licence MIT. Vérifiez vous-même n'importe quelle installation avec <code>npx innli-conformance https://your-stay.example</code> : 14 contrôles en lecture seule, rien n'est réservé.</p>
+    <p class="sub">Les spécifications sont ouvertes et le kit pour agents est sous licence MIT. Vérifiez vous-même n'importe quelle installation avec <code>npx innli-stays conformance https://your-stay.example</code> : 14 contrôles en lecture seule, rien n'est réservé.</p>
     <div class="std">
       <div><b>MCP</b><span>Streamable HTTP et stdio</span></div>
       <div><b>OpenAPI 3.1</b><span>Les mêmes outils via REST</span></div>

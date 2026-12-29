@@ -20,7 +20,7 @@ import { turnovers } from './turnovers.ts';
 export const HOST_INSTRUCTIONS = `INNLI for hosts: you work for the owner of one accommodation. Start with host_briefing; it says what needs attention and gives nextActions with arguments filled in.
 
 Changing something always takes two steps:
-1. A change tool (decide_request, answer_question, set_nights, set_prices, offer_on_wish, reply_to_review, suggest_fact) only PREPARES a change. The result has a summary of the exact effect. Nothing has happened yet.
+1. A change tool (decide_request, answer_question, set_nights, set_prices, offer_on_wish, reply_to_review, set_guide_section, suggest_fact) only PREPARES a change. The result has a summary of the exact effect. Nothing has happened yet.
 2. status "waiting_for_owner": the owner approves it in the dashboard; tell them it is waiting, you cannot do it yourself. status "needs_confirmation": show the owner change.summary and change.message, and only after a clear yes call confirm_change with ownerSaidYes: true.
 
 Rules:
@@ -80,6 +80,7 @@ export const HOST_TOOLS = {
     inputSchema: { show: z.enum(['open', 'all']).optional().describe('open (default) or all') },
     annotations: READ,
   },
+  get_guest_guide: { title: 'Guest guide', description: 'What guests with a confirmed booking read about arrival and the house. Door codes and passwords are not shown here.', inputSchema: {}, annotations: READ },
   list_turnovers: { title: 'Cleaning list', description: 'Rooms that become empty, per day; those with an arrival on the same day first. No guest names, so it can go to whoever cleans.', inputSchema: { days: z.number().int().min(1).max(60).optional().describe('Default 14') }, annotations: READ },
   list_changes: { title: 'List changes', description: 'Changes assistants prepared, with their status: waiting for the owner, applied, rejected, expired or undone.', inputSchema: { openOnly: z.boolean().optional() }, annotations: READ },
   decide_request: change('Accept or decline a request', 'Accepts a booking request (it becomes a booking) or declines it; the guest gets an e-mail.', 'decide_request'),
@@ -88,6 +89,7 @@ export const HOST_TOOLS = {
   set_prices: change('Set price or minimum stay for dates', 'Sets the price per night and/or minimum stay for a range of nights.', 'set_prices'),
   offer_on_wish: change('Make an offer on a stay wish', 'Offers a room to a guest who left a stay wish, optionally with a discount.', 'offer_on_wish'),
   reply_to_review: change('Reply to a review', 'Places a public reply under a review.', 'reply_to_review'),
+  set_guide_section: change('Write a section of the guest guide', 'Adds or replaces a section that guests with a confirmed booking read: arrival, parking, house rules, waste, departure.', 'set_guide_section'),
   suggest_fact: change('Suggest a fact', 'Fills in an unknown fact of the passport as not confirmed. Only the owner can confirm it.', 'suggest_fact'),
   confirm_change: {
     title: 'Confirm a change',
@@ -295,6 +297,14 @@ export async function runHostTool(ctx: HostToolContext, name: HostToolName, args
           })
           .filter((f) => args.show === 'all' || f.status !== 'confirmed' || f.checkAgain);
       return answer({ score: completeness(property).score, facts: facts(property.facts, 'property'), units: property.units.map((u) => ({ unitId: u.id, unit: u.name, facts: facts(u.facts, 'unit') })), note: 'suggest_fact fills in an unknown fact as not confirmed; only the owner confirms, in the dashboard.' });
+    }
+    case 'get_guest_guide': {
+      const g = property.guestGuide;
+      return answer({
+        sections: (g?.sections ?? []).map((s) => ({ sectionId: s.id, title: s.title, unitId: s.unitId, unit: s.unitId && unitName(s.unitId), ...(s.access ? { hidden: true } : { text: scanText(s.text).text }) })),
+        codesVisibleDaysBeforeArrival: g?.revealDays,
+        note: g ? 'hidden: a door code or password; only the guest and the owner see it.' : 'There is no guest guide yet. Useful sections: arrival and parking, key or code, wifi, heating, waste, departure, who to call. Ask the owner; do not make anything up.',
+      });
     }
     case 'list_turnovers':
       return answer(await turnovers(store, catalog, property, args.days ?? 14));

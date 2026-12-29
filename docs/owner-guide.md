@@ -150,6 +150,14 @@ Only guests with an accepted booking can leave a review. They get an e-mail the 
 
 Under *Booking & details → Photos, surroundings and translations*, enter an **ntfy address**, for example `https://ntfy.sh/a-long-secret-word`. Install the free ntfy app and subscribe to the same address. You then get a notification straight away for a request, a question or a double booking. Choose a long word that nobody can guess: anyone who knows the address can read along.
 
+### Guest guide
+
+*Booking & details → Guest guide*: how to get in, parking, wifi, house rules, departure. *Start with an example list* gives you the usual headings. A section can be for everyone or for one room.
+
+- Only guests with a **confirmed** booking see it, on their booking page and through their AI agent, up to and including the day of departure. The e-mail before arrival links to it.
+- Tick **Code or password** for a door code, key box or wifi password. It then appears only shortly before arrival (three days, or what you choose).
+- Anyone who has the guest's private link sees what the guest sees. Change a code now and then, as you would with a key box.
+
 ### An AI assistant of your own
 
 Let your own AI agent prepare the work: *Booking & details → AI assistants*. What it proposes appears at the top of the overview, where you approve or reject it. See [host-agents.md](host-agents.md).

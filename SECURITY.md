@@ -32,4 +32,4 @@ INNLI runs at the accommodation itself and holds guest names, e-mail addresses a
 
 ## Checking an installation
 
-`npx innli-conformance https://your-address` runs 14 read-only checks of what agents rely on, including whether signatures are verified. Nothing is booked.
+`npx innli-stays conformance https://your-address` runs 14 read-only checks of what agents rely on, including whether signatures are verified. Nothing is booked.

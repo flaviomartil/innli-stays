@@ -147,6 +147,14 @@ Alleen gasten met een geaccepteerde boeking kunnen een beoordeling geven. Ze kri
 
 Vul onder *Boeking & gegevens → Foto's, omgeving en vertalingen* een **ntfy-adres** in, bijvoorbeeld `https://ntfy.sh/een-lang-geheim-woord`. Installeer de gratis app ntfy en abonneer je op hetzelfde adres. Je krijgt dan meteen een melding bij een aanvraag, een vraag of een dubbele boeking. Kies een lang woord dat niemand kan raden: iedereen die het adres kent kan meelezen.
 
+### Gastengids
+
+*Boeking & gegevens → Gastengids*: hoe kom je binnen, parkeren, wifi, huisregels, vertrek. *Begin met een voorbeeldlijst* zet de gebruikelijke kopjes klaar. Een onderdeel kan voor iedereen zijn of voor één kamer.
+
+- Alleen gasten met een **bevestigde** boeking zien de gids, op hun boekingspagina en via hun AI-agent, tot en met de dag van vertrek. De mail voor aankomst verwijst ernaar.
+- Vink **Code of wachtwoord** aan bij een deurcode, sleutelkastje of wifiwachtwoord. Dat onderdeel verschijnt dan pas kort voor aankomst (drie dagen, of wat jij kiest).
+- Wie de privélink van de gast heeft, ziet wat de gast ziet. Verander een code af en toe, net als bij een sleutelkastje.
+
 ### Een eigen AI-assistent
 
 Laat je eigen AI-agent het werk voorbereiden: *Boeking & gegevens → AI-assistenten*. Zijn voorstellen staan bovenaan het overzicht, waar je ze goedkeurt of afwijst. Zie [eigen-assistent.md](eigen-assistent.md).

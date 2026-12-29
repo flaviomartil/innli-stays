@@ -9,6 +9,8 @@ INNLI offers a single [MCP](https://modelcontextprotocol.io) server with small, 
 - MCP resources: `innli://stay/{propertyId}` (passport as JSON; `resources/list` returns all published stays). Prompt: `plan_stay` with the argument `wish`, a step-by-step plan from wish to request.
 - `GET /.well-known/innli.json`: version, endpoints and the public key used to sign booking records.
 
+After the host confirms, `check_status` also returns `guestGuide`: arrival, wifi and house information for this guest. A section with `availableFrom` has no text yet. Door codes are for the guest only.
+
 Working for the **owner** of a stay instead of a guest? See [host-agents.md](host-agents.md).
 
 ## Flow

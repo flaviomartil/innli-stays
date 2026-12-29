@@ -682,6 +682,36 @@ function loadHost() {
   if (state.me?.role === 'owner') loadAssistants().catch(() => {});
 }
 
+// Guest guide: what guests with a confirmed booking read.
+let guideDraft = [];
+let drawGuide = () => {};
+function renderGuide() {
+  const g = state.property.guestGuide;
+  guideDraft = (g?.sections ?? []).map((s) => ({ ...s }));
+  $('#guide-form').elements.revealDays.value = g?.revealDays ?? 3;
+  drawGuide = listEditor($('#guide-list'), guideDraft, [
+    { key: 'title', label: T('Titel') },
+    { key: 'unitId', label: T('Voor'), options: [['', T('Alle gasten')], ...state.property.units.map((u) => [u.id, u.name])] },
+    { key: 'text', label: T('Tekst'), type: 'textarea' },
+    { key: 'access', label: T('Code of wachtwoord: pas kort voor aankomst tonen, nooit aan je AI-assistenten'), type: 'checkbox' },
+  ], T('Nog geen gastengids.'));
+  $('#guide-start').hidden = guideDraft.length > 0;
+}
+$('#guide-add').addEventListener('click', () => { guideDraft.push({ title: '', text: '' }); drawGuide(); });
+$('#guide-start').addEventListener('click', () => {
+  guideDraft.push(...[['Aankomst en parkeren'], ['Sleutel of deurcode', true], ['Wifi', true], ['Verwarming en apparaten'], ['Huisregels en afval'], ['Vertrek'], ['Wie bel je bij een probleem?']].map(([title, access]) => ({ title: T(title), text: '', access })));
+  drawGuide();
+  $('#guide-start').hidden = true;
+});
+$('#guide-form').addEventListener('submit', guard(async (e) => {
+  e.preventDefault();
+  // Parts of the example list that were left empty are not kept.
+  const sections = guideDraft.filter((s) => s.text?.trim()).map(({ id, title, text, unitId, access }) => ({ id, title, text, unitId: unitId || undefined, access: access || undefined }));
+  await api('/guest-guide', { method: 'PUT', body: { revealDays: Number(e.target.elements.revealDays.value), sections } });
+  await refresh();
+  toast('Gastengids opgeslagen');
+}));
+
 const decideChange = (id, what, done) => guard(async () => {
   try { await api(`/changes/${encodeURIComponent(id)}/${what}`, { method: 'POST', body: {} }); toast(done); }
   finally { await Promise.all([loadChanges(), refresh(), loadRequests(), loadAdvice()]); }
@@ -838,6 +868,12 @@ function listEditor(root, rows, fields, empty) {
       el.addEventListener('change', () => { row[f.key] = el.checked; });
       return el;
     }
+    if (f.type === 'textarea') {
+      const el = h('textarea', { rows: '4', maxlength: '3000', placeholder: f.placeholder || '' });
+      el.value = row[f.key] ?? '';
+      el.addEventListener('input', () => { row[f.key] = el.value; });
+      return el;
+    }
     const el = h('input', { type: f.type || 'text', value: row[f.key] ?? '', placeholder: f.placeholder || '', step: f.type === 'number' ? 'any' : undefined, min: f.type === 'number' ? '0' : undefined });
     el.addEventListener('input', () => { row[f.key] = f.type === 'number' ? (el.value === '' ? undefined : Number(el.value)) : el.value; });
     return el;
@@ -848,7 +884,7 @@ function listEditor(root, rows, fields, empty) {
       return;
     }
     root.replaceChildren(...rows.map((row, i) => h('div', { class: 'rateplan' },
-      h('div', { class: 'form-grid' }, fields.map((f) => (f.type === 'checkbox' ? h('label', { class: 'check-row' }, field(row, f), h('span', {}, f.label)) : h('label', {}, f.label, field(row, f))))),
+      h('div', { class: 'form-grid' }, fields.map((f) => (f.type === 'checkbox' ? h('label', { class: 'check-row' }, field(row, f), h('span', {}, f.label))   : h('label', f.type === 'textarea' ? { class: 'wide' } : {}, f.label, field(row, f))))),
       h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small danger', onclick: () => { rows.splice(i, 1); draw(); } }, 'Verwijderen')),
     )));
   };
@@ -1067,6 +1103,7 @@ function renderBooking() {
   $('#prop-id').textContent = p.id;
   renderStaff();
   renderWebhook();
+  renderGuide();
   ratePlanDraft = (p.ratePlans || []).map((x) => ({ ...x }));
   renderRatePlans();
   renderOffer();

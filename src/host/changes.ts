@@ -5,6 +5,7 @@ import { AgentError, type ErrorCode } from '../agentErrors.ts';
 import type { Catalog } from '../catalog.ts';
 import { addDays, stayNights } from '../domain/dates.ts';
 import { getFactDefinition, suggestFact } from '../domain/facts.ts';
+import { DEFAULT_REVEAL_DAYS, MAX_GUIDE_SECTIONS } from '../domain/guestGuide.ts';
 import { listPrices, withDatePrices } from '../domain/rates.ts';
 import type { AssistantAccess, DatePrice, HostChange, Property, Unit } from '../domain/types.ts';
 import { factLabel } from '../i18n/facts.ts';
@@ -59,6 +60,12 @@ export const CHANGE_INPUTS = {
     validDays: z.number().int().min(1).max(14).optional(),
   },
   reply_to_review: { requestId: z.string().max(80), text: z.string().min(1).max(1000).describe('Public reply under the review') },
+  set_guide_section: {
+    sectionId: z.string().max(40).optional().describe('From get_guest_guide, to replace that section; leave out to add one'),
+    title: z.string().trim().min(1).max(100),
+    text: z.string().trim().min(1).max(3000).describe('Only what the owner said or the passport confirms, in the language of the owner. No door codes or passwords: the owner enters those in the dashboard'),
+    unitId: z.string().max(80).optional().describe('Only for guests of this room'),
+  },
   suggest_fact: {
     key: z.string().max(80).describe('Fact key from get_passport'),
     value: z.union([z.string().max(1000), z.number(), z.boolean()]),
@@ -367,6 +374,22 @@ export class HostChanges {
           ownerMust: flagged(r.review.text) ? suspicious : undefined,
         };
       }
+      case 'set_guide_section': {
+        const a = raw as ChangeArgs<'set_guide_section'>;
+        const unit = a.unitId ? this.unit(property, a.unitId) : undefined;
+        const sections = property.guestGuide?.sections ?? [];
+        const old = sections.find((s) => s.id === a.sectionId);
+        if (a.sectionId && !old) throw new AgentError('This section does not exist.', { code: 'NOT_FOUND', nextTools: ['get_guest_guide'], hint: 'Use a sectionId from get_guest_guide.' });
+        if (old?.access) throw new AgentError('This section holds a door code or password.', { code: 'FORBIDDEN', nextTools: ['get_guest_guide'], hint: 'Only the owner can change it, in the dashboard.' });
+        if (!old && sections.length >= MAX_GUIDE_SECTIONS) throw new AgentError(`At most ${MAX_GUIDE_SECTIONS} sections.`, { code: 'LIMIT_REACHED', nextTools: ['get_guest_guide'], hint: 'Replace one instead.' });
+        const what = `“${a.title}”${unit ? ` (${unit.name})` : ''}`;
+        return {
+          summary: old
+            ? tx(`In de gastengids “${old.title}” vervangen door ${what}. Gasten met een bevestigde boeking lezen dit.`, `Replace “${old.title}” in the guest guide with ${what}. Guests with a confirmed booking read this.`)
+            : tx(`Aan de gastengids toevoegen: ${what}. Gasten met een bevestigde boeking lezen dit.`, `Add to the guest guide: ${what}. Guests with a confirmed booking read this.`),
+          message: a.text,
+        };
+      }
       case 'suggest_fact': {
         const a = raw as ChangeArgs<'suggest_fact'>;
         const def = getFactDefinition(a.key);
@@ -473,6 +496,14 @@ export class HostChanges {
       case 'reply_to_review': {
         const a = raw as ChangeArgs<'reply_to_review'>;
         this.reviews.reply(property, a.requestId, a.text);
+        return;
+      }
+      case 'set_guide_section': {
+        const { sectionId, title, text, unitId } = raw as ChangeArgs<'set_guide_section'>;
+        const guide = property.guestGuide ?? { sections: [], revealDays: DEFAULT_REVEAL_DAYS };
+        const section = { id: sectionId ?? `gds_${randomBytes(4).toString('hex')}`, title, text, unitId };
+        guide.sections = sectionId ? guide.sections.map((s) => (s.id === sectionId ? section : s)) : [...guide.sections, section];
+        property.guestGuide = guide;
         return;
       }
       case 'suggest_fact': {

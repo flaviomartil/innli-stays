@@ -277,6 +277,8 @@ export interface Property {
   outboundWebhook?: { url: string; secret: string; lastDeliveryAt?: string; lastError?: string };
   /** Staff with their own key: reception handles requests and questions, a manager also edits the property. */
   staff?: StaffMember[];
+  /** Arrival and house information for guests with a confirmed booking. Never public. */
+  guestGuide?: GuestGuide;
   /** The owner's own AI agents (/host/mcp), each with its own key and rights. */
   assistants?: HostAssistant[];
   /** What those agents want to change, and what became of it. */
@@ -284,6 +286,22 @@ export interface Property {
   lastAudit?: unknown;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface GuideSection {
+  id: string;
+  title: string;
+  text: string;
+  /** Only for guests of this room; otherwise for everyone. */
+  unitId?: string;
+  /** Door code, key box, wifi password: shown only shortly before arrival, and never to the owner's assistants. */
+  access?: boolean;
+}
+
+export interface GuestGuide {
+  sections: GuideSection[];
+  /** Days before arrival that access sections appear. */
+  revealDays: number;
 }
 
 export type StaffRole = 'manager' | 'reception';

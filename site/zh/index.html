@@ -338,7 +338,35 @@
       <div class="card"><h3>房车租赁</h3><p>以同样的方式出租房车：谁可以驾驶、里程、押金、保险套餐以及车辆可以前往的国家。智能体在提出请求前会核对驾驶人和路线，检查清单会告诉车主哪些事项必须先准备好。</p></div>
       <div class="card"><h3>住宿心愿</h3><p>客人什么都没找到时，智能体会留下一条匿名心愿。你能看到与你的住宿相符的心愿，并用一份报价来回应。</p></div>
       <div class="card"><h3>银行卡担保</h3><p>可选功能：通过你自己的 Stripe 账户做银行卡担保，预订时预授权，只有你确认后才扣款。</p></div>
+      <div class="card"><h3>住客指南</h3><p>抵达、Wi-Fi 和房屋信息显示在住客自己的预订页面，也可通过其智能体查看。门锁密码仅在抵达前不久显示。</p></div>
+      <div class="card"><h3>说明理由的价格建议</h3><p>依据预订空档、一直空着的夜晚、繁忙时段以及智能体的搜索情况。始终在您设定的最低价和最高价之间，且只有您点击应用才会生效。</p></div>
+      <div class="card"><h3>清洁日历</h3><p>哪间房何时空出，并标出当天有人入住的房间。给清洁人员的日历链接不含住客姓名。</p></div>
       <div class="card"><h3>答复助手</h3><p>根据你确认过的信息和常见问题，立即回答客人的提问。不用语言模型，绝不编造。其余的问题会转给你。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="assistant">
+  <div class="wrap split">
+    <div>
+      <p class="hook">// 您自己的助手</p>
+      <h2>您自己的 AI 智能体也<em>为您</em>工作。</h2>
+      <p class="lede">将 Claude、ChatGPT 或任何其他智能体连接到您的住宿。它准备当天事务，由您决定。</p>
+      <ul class="list">
+        <li><b>更改须等您同意。</b> 由服务器而非智能体把关。不寻常的更改一定会出现在您的管理面板中。</li>
+        <li><b>专属密钥，三个级别。</b> 仅查看、提出建议，或在您同意后执行。可随时撤销。</li>
+        <li><b>隐私仍是隐私。</b> 不会向它提供住客的电子邮箱或电话号码，也不会提供您的门锁密码。</li>
+        <li><b>支持任何类型的智能体。</b> 通过 MCP 或 REST 提供 23 个工具，支持 OAuth，并有现成的 Claude 插件。</li>
+      </ul>
+      <div class="cta-row"><a class="btn ghost" href="https://github.com/laaielichter/innli-stays/blob/main/docs/host-agents.md">连接您的助手 <span aria-hidden="true">→</span></a></div>
+    </div>
+    <div class="facts" aria-label="助手为房东准备事项的示例">
+      <div class="head"><span>今天 · 您的助手</span><span>状态</span></div>
+      <div><span>预订请求，5 月 8 日至 10 日</span><span class="st u">等待您处理</span></div>
+      <div><span>2 晚空档：每晚 95 欧元</span><span class="st u">等待您处理</span></div>
+      <div><span>回复住客的停车问题</span><span class="st c">已批准</span></div>
+      <div><span>住客指南：垃圾与回收</span><span class="st c">已批准</span></div>
+      <div><span>门锁密码</span><span class="st x">已隐藏</span></div>
     </div>
   </div>
 </section>
@@ -360,6 +388,7 @@ claude mcp add --transport http innli <span class="s">https://your-stay.example/
       <thead><tr><th>内容</th><th>位置</th><th>为什么重要</th></tr></thead>
       <tbody>
         <tr><td>MCP，完整配置与核心配置</td><td><code>/mcp</code> · <code>/mcp?profile=core</code></td><td>使用核心配置，每轮上下文约减少 49%</td></tr>
+        <tr><td>房东自己的智能体</td><td><code>/host/mcp</code> · <code>/api/host/v1</code></td><td>第二个连接，提供 23 个工具；更改会先准备好，并需要房东同意</td></tr>
         <tr><td>REST，附 OpenAPI 3.1</td><td><code>/api/agent/v1/openapi.json</code></td><td>为不支持 MCP 的平台提供同样的工具</td></tr>
         <tr><td>ACP 结账会话</td><td><code>/.well-known/acp.json</code> · <code>/acp</code></td><td>OpenAI 与 Stripe 的协议，银行卡担保只有在房东确认后才会扣款</td></tr>
         <tr><td>UCP 住宿预订会话（草案）</td><td><code>/.well-known/ucp</code> · <code>/ucp/v1</code> · <code>/ucp/mcp</code></td><td>基于会话的预订，包含总价、政策和付款条款</td></tr>
@@ -383,7 +412,7 @@ claude mcp add --transport http innli <span class="s">https://your-stay.example/
   <div class="wrap">
     <p class="hook">// 开放标准，不被锁定</p>
     <h2>智能体平台<em>说</em>什么，它就说什么。</h2>
-    <p class="sub">规范是开放的，智能体工具包采用 MIT 许可。用 <code>npx innli-conformance https://your-stay.example</code> 就能亲自检查任何一处部署：14 项只读检查，不会产生任何预订。</p>
+    <p class="sub">规范是开放的，智能体工具包采用 MIT 许可。用 <code>npx innli-stays conformance https://your-stay.example</code> 就能亲自检查任何一处部署：14 项只读检查，不会产生任何预订。</p>
     <div class="std">
       <div><b>MCP</b><span>Streamable HTTP 和 stdio</span></div>
       <div><b>OpenAPI 3.1</b><span>通过 REST 使用同样的工具</span></div>

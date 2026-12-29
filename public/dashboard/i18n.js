@@ -19,6 +19,25 @@ export function setLang(lang) {
 }
 
 const EN = {
+  "Gastengids": "Guest guide",
+  "Aankomst, wifi en huisinformatie op één plek. Alleen gasten met een bevestigde boeking zien dit, op hun eigen boekingspagina en via hun AI-agent, tot en met de dag van vertrek.": "Arrival, wifi and house information in one place. Only guests with a confirmed booking see it, on their own booking page and through their AI agent, up to and including the day of departure.",
+  "+ Onderdeel": "+ Section",
+  "Begin met een voorbeeldlijst": "Start with an example list",
+  "Codes en wachtwoorden tonen vanaf (dagen voor aankomst)": "Show codes and passwords from (days before arrival)",
+  "Gastengids opslaan": "Save guest guide",
+  "Voor": "For",
+  "Alle gasten": "All guests",
+  "Tekst": "Text",
+  "Code of wachtwoord: pas kort voor aankomst tonen, nooit aan je AI-assistenten": "Code or password: show only shortly before arrival, never to your AI assistants",
+  "Nog geen gastengids.": "No guest guide yet.",
+  "Aankomst en parkeren": "Arrival and parking",
+  "Sleutel of deurcode": "Key or door code",
+  "Wifi": "Wifi",
+  "Verwarming en apparaten": "Heating and appliances",
+  "Huisregels en afval": "House rules and waste",
+  "Wie bel je bij een probleem?": "Who to call if something is wrong",
+  "Gastengids opgeslagen": "Guest guide saved",
+  "Titel": "Title",
   // 2.3: assistants of the owner, price advice, cleaning
   "Voorstellen van je assistent": "Proposals from your assistant",
   "Er gebeurt niets totdat jij akkoord geeft.": "Nothing happens until you approve.",
