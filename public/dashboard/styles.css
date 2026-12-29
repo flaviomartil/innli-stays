@@ -165,3 +165,8 @@ textarea#embed-code { font-family: ui-monospace, monospace; font-size: 12px; }
 .staff-hidden { display: none !important; }
 .offer-form { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
 .form-grid .wide { grid-column: 1 / -1; }
+.proposal { border-top: 1px solid var(--line); padding: 10px 0; }
+.proposal blockquote { margin: 6px 0; padding: 6px 12px; border-left: 3px solid var(--line); white-space: pre-wrap; }
+#proposals { border-color: var(--brand); border-left-width: 5px; }
+.advice-row { display: grid; grid-template-columns: 220px 1fr auto; gap: 4px 14px; align-items: start; border-top: 1px solid var(--line); padding: 8px 0; font-size: 13px; }
+@media (max-width: 640px) { .advice-row { grid-template-columns: 1fr auto; } .advice-row > :nth-child(2) { grid-column: 1 / -1; order: 3; } }

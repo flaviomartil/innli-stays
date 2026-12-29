@@ -1,11 +1,9 @@
 import { addDays, stayNights } from '../domain/dates.ts';
 import type { BookingRequest, Property } from '../domain/types.ts';
 import type { Store } from '../store.ts';
+import { icsText } from '../util/ics.ts';
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
-
-/** Escapes a text value for iCal (RFC 5545) and folds nothing longer than needed. */
-const icsText = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 
 /**
  * The owner's own booking calendar: every confirmed stay (and pending requests,
@@ -89,17 +87,20 @@ export const channelOf = (r: BookingRequest): Channel => (r.agentClient ? 'agent
  * Occupancy per month (nights sold ÷ nights on sale, per room) and revenue per
  * channel: agent requests, the stay page, and bookings on the owner's own
  * website that came through an agent link (reported back by the plugin).
+ * `ahead` adds the coming months with what is already booked.
  */
-export function monthlyStats(store: Store, property: Property, months = 12, today = new Date().toISOString().slice(0, 10)) {
+export function monthlyStats(store: Store, property: Property, months = 12, opts: { ahead?: number; today?: string } = {}) {
+  const today = opts.today ?? new Date().toISOString().slice(0, 10);
+  const thisMonth = today.slice(0, 7);
   const start = `${addMonths(today.slice(0, 7), -(months - 1))}-01`;
-  const end = `${addMonths(today.slice(0, 7), 1)}-01`;
+  const end = `${addMonths(thisMonth, 1 + (opts.ahead ?? 0))}-01`;
   const out = new Map<string, { month: string; nightsOnSale: number; nightsSold: number; revenue: Record<Channel, number>; bookings: Record<Channel, number> }>();
   for (let m = start.slice(0, 7); m < end.slice(0, 7); m = addMonths(m, 1)) out.set(m, { month: m, nightsOnSale: 0, nightsSold: 0, revenue: { agent: 0, stay_page: 0, website: 0 }, bookings: { agent: 0, stay_page: 0, website: 0 } });
 
   for (const u of property.units) {
     const closed = new Set(u.closedNights ?? []);
     const inventory = Math.max(1, u.inventory ?? 1);
-    for (const night of stayNights(start, end, 800)) {
+    for (const night of stayNights(start, end, 1200)) {
       const row = out.get(night.slice(0, 7));
       // A single room closed by the owner might be a booking from another channel: not counted as on sale.
       if (row) row.nightsOnSale += inventory === 1 && closed.has(night) ? 0 : inventory;
@@ -130,7 +131,7 @@ export function monthlyStats(store: Store, property: Property, months = 12, toda
     row.bookings.website++;
     if (typeof e.meta?.amount === 'number') row.revenue.website = round2(row.revenue.website + e.meta.amount);
   }
-  const rows = [...out.values()].map((r) => ({ ...r, occupancyPercent: r.nightsOnSale ? Math.round((Math.min(r.nightsSold, r.nightsOnSale) / r.nightsOnSale) * 1000) / 10 : 0 }));
+  const rows = [...out.values()].map((r) => ({ ...r, upcoming: r.month > thisMonth || undefined, occupancyPercent: r.nightsOnSale ? Math.round((Math.min(r.nightsSold, r.nightsOnSale) / r.nightsOnSale) * 1000) / 10 : 0 }));
   const sum = (ch: Channel) => round2(rows.reduce((s, r) => s + r.revenue[ch], 0));
   return { currency: property.currency, months: rows, totals: { revenue: { agent: sum('agent'), stay_page: sum('stay_page'), website: sum('website') }, bookings: { agent: rows.reduce((s, r) => s + r.bookings.agent, 0), stay_page: rows.reduce((s, r) => s + r.bookings.stay_page, 0), website: rows.reduce((s, r) => s + r.bookings.website, 0) } } };
 }

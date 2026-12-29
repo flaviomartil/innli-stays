@@ -22,19 +22,21 @@ const MAY_USE: Record<string, string[]> = {
   'backup.ts': ['store.ts'],
   // Application services: what an owner or an agent can do.
   booking: ['analytics', 'domain', 'store.ts'],
-  analytics: ['domain', 'i18n', 'requests', 'store.ts'],
+  analytics: ['domain', 'i18n', 'requests', 'store.ts', 'util'],
   readiness: ['connectors', 'domain', 'i18n'],
   agent: ['connectors', 'domain', 'i18n', 'mcp', 'security', 'store.ts', 'version.ts'],
   'catalog.ts': ['agent', 'agentErrors.ts', 'analytics', 'booking', 'connectors', 'domain', 'i18n', 'store.ts', 'util'],
   'properties.ts': ['agent', 'booking', 'domain', 'http', 'i18n'],
   'starters.ts': ['domain', 'properties.ts'],
   requests: ['agent', 'agentErrors.ts', 'analytics', 'catalog.ts', 'connectors', 'domain', 'http', 'i18n', 'readiness', 'security', 'store.ts'],
+  // The owner's own agents, and the same subjects for the dashboard.
+  host: ['agent', 'agentErrors.ts', 'analytics', 'catalog.ts', 'connectors', 'domain', 'http', 'i18n', 'mcp', 'requests', 'store.ts', 'util', 'version.ts'],
   // Ways in: each protocol is an adapter on the same services.
   mcp: ['agent', 'agentErrors.ts', 'catalog.ts', 'config.ts', 'domain', 'requests', 'version.ts'],
   ucp: ['agent', 'agentErrors.ts', 'catalog.ts', 'domain', 'i18n', 'requests', 'store.ts', 'version.ts'],
   acp: ['agent', 'agentErrors.ts', 'catalog.ts', 'domain', 'i18n', 'payments', 'requests', 'store.ts', 'ucp'],
   web: ['catalog.ts', 'connectors', 'domain', 'http', 'i18n', 'readiness', 'requests', 'store.ts'],
-  http: ['acp', 'agent', 'agentErrors.ts', 'analytics', 'backup.ts', 'booking', 'catalog.ts', 'connectors', 'demo', 'directory', 'domain', 'i18n', 'licensing', 'mcp', 'payments', 'properties.ts', 'readiness', 'requests', 'starters.ts', 'store.ts', 'ucp', 'version.ts', 'web'],
+  http: ['acp', 'agent', 'agentErrors.ts', 'analytics', 'backup.ts', 'booking', 'catalog.ts', 'connectors', 'demo', 'directory', 'domain', 'host', 'i18n', 'licensing', 'mcp', 'payments', 'properties.ts', 'readiness', 'requests', 'starters.ts', 'store.ts', 'ucp', 'version.ts', 'web'],
   directory: ['agent', 'agentErrors.ts', 'connectors', 'domain', 'http', 'i18n', 'licensing', 'mcp', 'security', 'store.ts', 'version.ts'],
   // Start-up and tools.
   'config.ts': ['catalog.ts', 'connectors', 'http', 'store.ts'],

@@ -93,6 +93,11 @@
     <main>
       <section data-panel="overview">
         <div class="card alert" id="conflicts" hidden></div>
+        <div class="card" id="proposals" data-manage hidden>
+          <h2>Voorstellen van je assistent</h2>
+          <p class="muted small">Er gebeurt niets totdat jij akkoord geeft.</p>
+          <div id="proposals-list"></div>
+        </div>
         <div class="card" id="rental-ready" hidden>
           <h2>Klaar om te verhuren?</h2>
           <p class="muted small" id="rental-ready-intro"></p>
@@ -133,6 +138,17 @@
             <button type="button" class="btn small" id="csv-download">Aanvragen downloaden (Excel/CSV)</button>
           </div>
           <p class="muted small">De boekingsagenda zet al je boekingen in Google Agenda, Apple Agenda of Outlook: voeg de gekopieerde link toe als agenda via URL. De link bevat gastnamen: deel hem niet.</p>
+        </div>
+        <div class="card" id="advice-card" data-manage hidden>
+          <h2>Prijsadvies <span class="muted small">(90 dagen vooruit)</span></h2>
+          <p class="muted small">Uit je eigen boekingen, je prijzen en wat agents zoeken. Bij elk advies staat waarom. Er verandert pas iets als je op Toepassen drukt; prijzen die je zelf voor een datum instelde blijven staan.</p>
+          <div id="advice"></div>
+        </div>
+        <div class="card" id="cleaning-card">
+          <h2>Schoonmaak <span class="muted small">(14 dagen)</span></h2>
+          <div id="cleaning"></div>
+          <div class="row" style="margin-top:8px"><button type="button" class="btn small" id="cleaning-feed">Schoonmaakagenda delen (iCal)</button></div>
+          <p class="muted small">Zonder gastnamen: je kunt deze link delen met wie schoonmaakt.</p>
         </div>
         <div class="card" id="insights-card">
           <h2>Wat agents zoeken <span class="muted small">(30 dagen)</span></h2>
@@ -380,6 +396,18 @@
                 <button class="btn">Sleutel maken</button>
               </form>
               <div id="staff-new" class="small" hidden></div>
+            </div>
+            <div class="card" id="assistants-card" data-owner-only>
+              <h2>AI-assistenten</h2>
+              <p class="muted small">Laat je eigen AI-agent (Claude, ChatGPT of een andere) je verblijf mee beheren: dagoverzicht, aanvragen, vragen, kalender en prijzen. Elke assistent krijgt een eigen sleutel; geef nooit je eigenaarssleutel. E-mailadressen en telefoonnummers van gasten krijgt hij niet te zien.</p>
+              <div id="assistants-list"></div>
+              <form id="assistants-form" class="row">
+                <input name="name" placeholder="Naam, bijv. Mijn Claude" required minlength="2" maxlength="80">
+                <select name="access"><option value="propose">Voorstellen; ik keur goed</option><option value="act">Uitvoeren na mijn ja in het gesprek</option><option value="read">Alleen kijken</option></select>
+                <button class="btn">Sleutel maken</button>
+              </form>
+              <div id="assistants-new" class="small" hidden></div>
+              <details><summary class="small">Wat assistenten deden</summary><div id="assistants-log"></div></details>
             </div>
             <form class="card" id="webhook-form" data-manage>
               <h2>Koppeling met je eigen systeem (webhook)</h2>

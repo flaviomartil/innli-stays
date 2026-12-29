@@ -15,7 +15,7 @@ export type FactValue = boolean | number | string | string[];
  */
 export type FactStatus = 'confirmed' | 'unconfirmed' | 'unknown';
 
-export type FactSource = 'owner' | 'website' | 'booking_system' | 'import' | 'starter';
+export type FactSource = 'owner' | 'website' | 'booking_system' | 'import' | 'starter' | 'assistant';
 
 export interface Fact {
   value: FactValue | null;
@@ -170,6 +170,12 @@ export interface Season {
   checkinDays?: number[];
 }
 
+/** What the owner set for one date: it replaces the season price, weekend supplement and minimum stay of that night. */
+export interface DatePrice {
+  ratePerNight?: number;
+  minNights?: number;
+}
+
 /** The owner's own rate table, used when no live booking system provides rates. */
 export interface RateTable {
   seasons: Season[];
@@ -180,6 +186,11 @@ export interface RateTable {
   checkinDays?: number[];
   /** Extra charge per room for a stay of exactly one night. */
   singleNightSupplement?: number;
+  /** Prices and minimum stays for single dates (YYYY-MM-DD). */
+  dates?: Record<string, DatePrice>;
+  /** Lowest and highest price per night that price advice and the owner's assistants may set. */
+  floor?: number;
+  ceiling?: number;
 }
 
 /** Owner discounts on the room price. The single best applicable discount is used; they do not stack. */
@@ -266,6 +277,10 @@ export interface Property {
   outboundWebhook?: { url: string; secret: string; lastDeliveryAt?: string; lastError?: string };
   /** Staff with their own key: reception handles requests and questions, a manager also edits the property. */
   staff?: StaffMember[];
+  /** The owner's own AI agents (/host/mcp), each with its own key and rights. */
+  assistants?: HostAssistant[];
+  /** What those agents want to change, and what became of it. */
+  hostChanges?: HostChange[];
   lastAudit?: unknown;
   createdAt: string;
   updatedAt: string;
@@ -285,6 +300,51 @@ export interface StaffMember {
   keyHash: string;
   createdAt: string;
   lastSeenAt?: string;
+}
+
+/**
+ * What an assistant of the owner may do.
+ * read: look only · propose: prepare changes that the owner approves in the dashboard
+ * act: also carry out changes, after the owner said yes in the conversation.
+ */
+export const ASSISTANT_ACCESS = ['read', 'propose', 'act'] as const;
+export type AssistantAccess = (typeof ASSISTANT_ACCESS)[number];
+
+/** An AI agent that works for the owner. It never holds the owner key. */
+export interface HostAssistant {
+  id: string;
+  name: string;
+  access: AssistantAccess;
+  /** sha256 of the assistant's key. */
+  keyHash: string;
+  createdAt: string;
+  lastSeenAt?: string;
+  /** Keys issued through OAuth expire; keys made in the dashboard do not. */
+  expiresAt?: string;
+}
+
+export type HostChangeStatus = 'needs_confirmation' | 'waiting_for_owner' | 'applied' | 'rejected' | 'expired' | 'failed' | 'undone';
+
+/** One change an assistant prepared: nothing happens until it is confirmed or approved. */
+export interface HostChange {
+  id: string;
+  action: string;
+  /** Input of the action. Free text is removed as soon as the change is decided. */
+  args: Record<string, unknown>;
+  summary: string;
+  /** Text for the guest that belongs to it. Removed as soon as the change is decided. */
+  message?: string;
+  by: { id: string; name: string };
+  status: HostChangeStatus;
+  /** Why the owner has to approve this one, although the assistant may act. */
+  waitingBecause?: string;
+  createdAt: string;
+  expiresAt: string;
+  decidedAt?: string;
+  decidedBy?: 'owner' | 'staff' | 'assistant';
+  error?: string;
+  /** What the touched nights were before, so the change can be undone. */
+  undo?: { unitId: string; closed?: string[]; opened?: string[]; dates?: Record<string, { before: DatePrice | null; after: DatePrice | null }> };
 }
 
 export type AgentScope = 'read' | 'act';

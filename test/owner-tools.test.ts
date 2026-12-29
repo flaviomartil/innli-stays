@@ -78,8 +78,11 @@ describe('1.1: owner tools: photos, booking calendar, export, figures, backups',
     assert.match(csv, /'=HYPERLINK/, 'a cell starting with = is neutralised');
     assert.ok(!/;=HYPERLINK/.test(csv));
 
-    const stats = await (await api('/stats?months=3')).json();
-    assert.equal(stats.months.length, 3);
+    const past = await (await api('/stats?months=3')).json();
+    assert.equal(past.months.length, 3);
+    // The stay is a few days ahead: near the end of a month it falls in the next one.
+    const stats = await (await api('/stats?months=3&ahead=1')).json();
+    assert.equal(stats.months.length, 4);
     const thisMonth = stats.months.find((m: Json) => m.month === addDays(today, 5).slice(0, 7));
     assert.ok(thisMonth.nightsSold >= 2);
     assert.ok(thisMonth.occupancyPercent > 0);

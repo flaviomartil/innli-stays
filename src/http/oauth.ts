@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import express, { type Request, type Response, type Router } from 'express';
 import { z } from 'zod';
-import type { AgentScope } from '../domain/types.ts';
+import { ASSISTANT_ACCESS, type AgentScope, type AssistantAccess } from '../domain/types.ts';
 import type { Store } from '../store.ts';
 import { hashKey, safeEqual } from './auth.ts';
 
@@ -13,6 +13,10 @@ import { hashKey, safeEqual } from './auth.ts';
  * Who may grant access: on an open installation anyone connecting a platform
  * (the catalog is public anyway); with INNLI_REQUIRE_AGENT_KEY=1 only the owner,
  * who confirms with their owner key on the consent page.
+ *
+ * The owner's own agents ask for /host/mcp instead: always with the owner key,
+ * and the owner chooses there what the agent may do. Those tokens work only on
+ * /host/mcp, and agent tokens never do.
  */
 export interface OAuthClient {
   clientId: string;
@@ -24,9 +28,15 @@ export interface OAuthClient {
 const TOKEN_DAYS = 90;
 const CODE_MINUTES = 10;
 const SCOPES = ['stays:read', 'stays:act'] as const;
+const HOST_SCOPE = 'host:assist';
+const HOST_RESOURCE = '/host/mcp';
 const toAgentScopes = (scope: string[]): AgentScope[] => [...new Set(scope.map((s) => (s === 'stays:act' ? 'act' : 'read')))] as AgentScope[];
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+/** The consent pages; title and body are already escaped. */
+const page = (title: string, body: string) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} – INNLI</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:520px;margin:40px auto;padding:0 16px;color:#1d2a24}button{font:inherit;padding:10px 18px;border-radius:8px;border:0;background:#2f6b4f;color:#fff;cursor:pointer}button.no{background:#e5e7e4;color:#1d2a24}input[type=password]{font:inherit;width:100%;padding:8px;border:1px solid #ccd;border-radius:8px}</style></head><body>
+${body}</body></html>`;
 const validRedirect = (u: string) => {
   try {
     const url = new URL(u);
@@ -37,16 +47,17 @@ const validRedirect = (u: string) => {
   }
 };
 
-export function oauthRouter(store: Store, opts: { publicUrl: string; ownerApproval: boolean; isOwnerKey: (key: string) => boolean }): Router {
+export function oauthRouter(store: Store, opts: { publicUrl: string; ownerApproval: boolean; isOwnerKey: (key: string) => boolean; propertyOfOwnerKey: (key: string) => string | undefined; issueAssistantKey: (propertyId: string, input: { name: string; access: AssistantAccess; days: number }) => string | undefined }): Router {
   const r = express.Router();
   const base = opts.publicUrl.replace(/\/$/, '');
-  const codes = new Map<string, { clientId: string; redirectUri: string; challenge: string; scope: string[]; expires: number }>();
+  const codes = new Map<string, { clientId: string; redirectUri: string; challenge: string; scope: string[]; expires: number; host?: { propertyId: string; access: AssistantAccess } }>();
   const clients = () => store.getSettings().oauthClients ?? [];
   const client = (id: string) => clients().find((c) => c.clientId === id);
 
   const protectedResource = { resource: `${base}/mcp`, authorization_servers: [base], scopes_supported: SCOPES, bearer_methods_supported: ['header'], resource_name: 'INNLI' };
   r.get('/.well-known/oauth-protected-resource', (_req, res) => res.json(protectedResource));
   r.get('/.well-known/oauth-protected-resource/mcp', (_req, res) => res.json(protectedResource));
+  r.get(`/.well-known/oauth-protected-resource${HOST_RESOURCE}`, (_req, res) => res.json({ ...protectedResource, resource: `${base}${HOST_RESOURCE}`, scopes_supported: [HOST_SCOPE], resource_name: 'INNLI for hosts' }));
   r.get('/.well-known/oauth-authorization-server', (_req, res) =>
     res.json({
       issuer: base,
@@ -57,7 +68,7 @@ export function oauthRouter(store: Store, opts: { publicUrl: string; ownerApprov
       grant_types_supported: ['authorization_code'],
       code_challenge_methods_supported: ['S256'],
       token_endpoint_auth_methods_supported: ['none'],
-      scopes_supported: SCOPES,
+      scopes_supported: [...SCOPES, HOST_SCOPE],
     }),
   );
 
@@ -96,27 +107,41 @@ export function oauthRouter(store: Store, opts: { publicUrl: string; ownerApprov
       return null;
     }
     const scope = (p.data.scope ?? 'stays:read stays:act').split(/\s+/).filter((s) => (SCOPES as readonly string[]).includes(s));
-    return { ...p.data, client: c, scope: scope.length ? scope : ['stays:read'] };
+    const host = (p.data.scope ?? '').split(/\s+/).includes(HOST_SCOPE) || p.data.resource?.replace(/\/$/, '') === `${base}${HOST_RESOURCE}`;
+    return { ...p.data, client: c, host, scope: host ? [HOST_SCOPE] : scope.length ? scope : ['stays:read'] };
   };
 
   r.get('/oauth/authorize', (req: Request, res: Response) => {
     const a = parseAuth(req.query, res);
     if (!a) return;
-    const hidden = Object.entries({ response_type: 'code', client_id: a.client_id, redirect_uri: a.redirect_uri, code_challenge: a.code_challenge, code_challenge_method: 'S256', state: a.state ?? '', scope: a.scope.join(' ') })
+    const hidden = Object.entries({ response_type: 'code', client_id: a.client_id, redirect_uri: a.redirect_uri, code_challenge: a.code_challenge, code_challenge_method: 'S256', state: a.state ?? '', scope: a.scope.join(' '), resource: a.resource ?? '' })
       .map(([k, v]) => `<input type="hidden" name="${k}" value="${esc(v)}">`)
       .join('');
+    if (a.host) {
+      const name = esc(a.client.name);
+      res.type('html').set('x-frame-options', 'DENY').send(page(`Connect ${name}`, `<h1>Let ${name} work for you</h1>
+<p><strong>${name}</strong> wants to help run your accommodation. Only do this if you started it yourself, just now. The connection goes to <strong>${esc(new URL(a.redirect_uri).host)}</strong>.</p>
+<p>It will see your bookings with guest names and messages (no e-mail addresses or phone numbers), your calendar, prices and figures. It never gets your owner key.</p>
+<form method="post">${hidden}
+<fieldset><legend>What may it do?</legend>
+<label><input type="radio" name="access" value="read"> Only look</label><br>
+<label><input type="radio" name="access" value="propose" checked> Prepare changes; I approve each one in the dashboard</label><br>
+<label><input type="radio" name="access" value="act"> Also carry out changes after I say yes in the conversation</label></fieldset>
+<p><label>Owner key<br><input type="password" name="owner_key" autocomplete="off" required></label></p>
+<p><button name="decision" value="allow">Allow</button> <button class="no" name="decision" value="deny" formnovalidate>Deny</button></p></form>
+<p>The connection ends after ${TOKEN_DAYS} days, or at once when you withdraw it in the dashboard under “AI assistants”.</p>`));
+      return;
+    }
     const acts = a.scope.includes('stays:act');
     res
       .type('html')
       .set('x-frame-options', 'DENY')
-      .send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect ${esc(a.client.name)} – INNLI</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:520px;margin:40px auto;padding:0 16px;color:#1d2a24}button{font:inherit;padding:10px 18px;border-radius:8px;border:0;background:#2f6b4f;color:#fff;cursor:pointer}button.no{background:#e5e7e4;color:#1d2a24}input[type=password]{font:inherit;width:100%;padding:8px;border:1px solid #ccd;border-radius:8px}</style></head><body>
-<h1>Connect ${esc(a.client.name)}</h1>
+      .send(page(`Connect ${esc(a.client.name)}`, `<h1>Connect ${esc(a.client.name)}</h1>
 <p><strong>${esc(a.client.name)}</strong> wants to use the stays on this INNLI installation for its users:</p>
 <ul><li>search stays, check availability and prices</li>${acts ? '<li>send booking requests, questions and cancellations on behalf of guests, only with each guest’s consent</li>' : ''}</ul>
 <p>It gets no access to the owner dashboard or to guests’ data beyond the requests it sends itself. Access can be revoked at any time.</p>
 <form method="post">${hidden}${opts.ownerApproval ? '<p><label>Owner key (only the owner can connect platforms here)<br><input type="password" name="owner_key" autocomplete="off" required></label></p>' : ''}
-<p><button name="decision" value="allow">Allow</button> <button class="no" name="decision" value="deny">Deny</button></p></form></body></html>`);
+<p><button name="decision" value="allow">Allow</button> <button class="no" name="decision" value="deny">Deny</button></p></form>`));
   });
 
   r.post('/oauth/authorize', express.urlencoded({ extended: false, limit: '10kb' }), (req, res) => {
@@ -129,12 +154,21 @@ export function oauthRouter(store: Store, opts: { publicUrl: string; ownerApprov
       res.redirect(303, back.toString());
       return;
     }
-    if (opts.ownerApproval && !(typeof req.body.owner_key === 'string' && opts.isOwnerKey(req.body.owner_key))) {
+    let host: { propertyId: string; access: AssistantAccess } | undefined;
+    if (a.host) {
+      const propertyId = typeof req.body.owner_key === 'string' ? opts.propertyOfOwnerKey(req.body.owner_key.trim()) : undefined;
+      if (!propertyId) {
+        res.status(403).type('html').send('<!doctype html><meta charset="utf-8"><title>INNLI</title><p>Wrong owner key. Go back and try again.</p>');
+        return;
+      }
+      // Anything unexpected falls back to the rights that need the owner's approval.
+      host = { propertyId, access: ASSISTANT_ACCESS.find((x) => x === req.body.access) ?? 'propose' };
+    } else if (opts.ownerApproval && !(typeof req.body.owner_key === 'string' && opts.isOwnerKey(req.body.owner_key))) {
       res.status(403).type('html').send('<!doctype html><meta charset="utf-8"><title>INNLI</title><p>Wrong owner key. Go back and try again.</p>');
       return;
     }
     const code = randomBytes(24).toString('base64url');
-    codes.set(code, { clientId: a.client_id, redirectUri: a.redirect_uri, challenge: a.code_challenge, scope: a.scope, expires: Date.now() + CODE_MINUTES * 60_000 });
+    codes.set(code, { clientId: a.client_id, redirectUri: a.redirect_uri, challenge: a.code_challenge, scope: a.scope, expires: Date.now() + CODE_MINUTES * 60_000, host });
     back.searchParams.set('code', code);
     res.redirect(303, back.toString());
   });
@@ -152,6 +186,15 @@ export function oauthRouter(store: Store, opts: { publicUrl: string; ownerApprov
     const challenge = createHash('sha256').update(verifier).digest('base64url');
     if (!entry || entry.expires < Date.now() || entry.clientId !== b.client_id || entry.redirectUri !== b.redirect_uri || verifier.length < 43 || !safeEqual(challenge, entry.challenge)) {
       res.status(400).json({ error: 'invalid_grant' });
+      return;
+    }
+    if (entry.host) {
+      const key = opts.issueAssistantKey(entry.host.propertyId, { name: client(entry.clientId)!.name, access: entry.host.access, days: TOKEN_DAYS });
+      if (!key) {
+        res.status(400).json({ error: 'invalid_grant' });
+        return;
+      }
+      res.json({ access_token: key, token_type: 'Bearer', expires_in: TOKEN_DAYS * 86_400, scope: HOST_SCOPE });
       return;
     }
     const token = `innli_oat_${randomBytes(32).toString('base64url')}`;

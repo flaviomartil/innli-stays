@@ -378,7 +378,9 @@ export class Catalog {
 
     // Aggregated per property per day: bounded storage however many agents search.
     if (agentClient !== PREVIEW_CLIENT) {
-      for (const [propertyId, c] of considered) this.store.recordDemand(propertyId, { requirements, outcome: c.outcome, failed: c.failed, unknown: c.unknown });
+      // Fixed dates only: a flexible search says nothing about one night in particular.
+      const nights = input.checkin && input.checkout && !flexible ? stayNights(input.checkin, input.checkout) : undefined;
+      for (const [propertyId, c] of considered) this.store.recordDemand(propertyId, { requirements, outcome: c.outcome, failed: c.failed, unknown: c.unknown, nights });
     }
     if (sort === 'price') results.sort((a, b) => ((a.offer as { total?: number } | null)?.total ?? Infinity) - ((b.offer as { total?: number } | null)?.total ?? Infinity));
     if (sort === 'distance') results.sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));

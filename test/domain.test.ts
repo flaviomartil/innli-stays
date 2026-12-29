@@ -143,13 +143,13 @@ describe('pricing', () => {
 
 describe('owner rate table', () => {
   it('applies seasons (also across the year end), weekend supplement and season minimum stay', async () => {
-    const { nightPrices, seasonMinNights } = await import('../src/domain/rates.ts');
+    const { minStay, nightPrices } = await import('../src/domain/rates.ts');
     const p = fixture();
     const unit = p.units[0];
     unit.rates = { weekendSupplement: 20, seasons: [{ name: 'Zomer', from: '07-01', to: '08-31', ratePerNight: 150, minNights: 3 }, { name: 'Kerst', from: '12-24', to: '01-01', ratePerNight: 200 }] };
     // 2030-07-04 is a Thursday, 2030-07-05 a Friday.
     assert.deepEqual(nightPrices(unit, ['2030-06-30', '2030-07-04', '2030-07-05', '2030-12-31', '2031-01-01', '2031-01-02']).map((n) => n.amount), [100, 150, 170, 200, 200, 100]);
-    assert.deepEqual(seasonMinNights(unit, ['2030-08-30', '2030-08-31']), { minNights: 3, season: 'Zomer' });
+    assert.deepEqual(minStay(unit, ['2030-08-30', '2030-08-31']), { minNights: 3, season: 'Zomer' });
     ownerSetFact(p.facts, 'fees.cleaningPerStay', 0);
     ownerSetFact(p.facts, 'fees.touristTaxPerPersonPerNight', 0);
     const nights = stayNights('2030-07-04', '2030-07-06');

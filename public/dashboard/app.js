@@ -87,6 +87,7 @@ async function login(key) {
   renderAll();
   loadAnalytics();
   loadStats().catch(() => {});
+  loadHost();
   await Promise.all([loadLicense().catch(() => {}), loadRequests().catch(() => {}), loadInsights().catch(() => {}), loadWishes().catch(() => {})]);
   renderChecklist();
 }
@@ -132,7 +133,7 @@ function showTab(tab) {
   $$('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   $$('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== tab));
   if (tab === 'preview') loadPreview();
-  if (tab === 'overview') { loadAnalytics(); renderChecklist(); loadInsights().catch(() => {}); loadStats().catch(() => {}); }
+  if (tab === 'overview') { loadAnalytics(); renderChecklist(); loadInsights().catch(() => {}); loadStats().catch(() => {}); loadHost(); }
   if (tab === 'requests') { loadRequests(); loadAuditLog().catch(() => {}); loadReviews().catch(() => {}); }
   if (tab === 'wishes') loadWishes().catch((err) => toast(err.message, true));
   if (tab === 'audit') loadTrust().catch(() => {});
@@ -365,6 +366,8 @@ function ratesEditor(unit) {
   const arrival = h('input', { value: daysToText(unit.rates?.checkinDays), placeholder: T('elke dag') });
   const single = h('input', { type: 'number', min: '0', step: '0.01', value: unit.rates?.singleNightSupplement ?? '', placeholder: '0' });
   const weekend = h('input', { type: 'number', min: '0', step: '0.01', value: unit.rates?.weekendSupplement ?? '', placeholder: '0' });
+  const floor = h('input', { type: 'number', min: '0', step: '1', value: unit.rates?.floor ?? '', placeholder: '–' });
+  const ceiling = h('input', { type: 'number', min: '0', step: '1', value: unit.rates?.ceiling ?? '', placeholder: '–' });
   const d = unit.rates?.discounts || {};
   const num = (v, ph) => h('input', { type: 'number', min: '0', value: v ?? '', placeholder: ph });
   const longNights = num(d.longStay?.[0]?.minNights, 'bijv. 7');
@@ -398,7 +401,7 @@ function ratesEditor(unit) {
     if (longNights.value && longPct.value) discounts.longStay = [{ minNights: Number(longNights.value), percent: Number(longPct.value) }];
     if (lastDays.value !== '' && lastPct.value) discounts.lastMinute = { withinDays: Number(lastDays.value), percent: Number(lastPct.value) };
     if (earlyDays.value && earlyPct.value) discounts.earlyBird = { minDaysAhead: Number(earlyDays.value), percent: Number(earlyPct.value) };
-    const updated = await api(`/units/${encodeURIComponent(unit.id)}`, { method: 'PATCH', body: { rates: { seasons: clean, ...(weekend.value !== '' ? { weekendSupplement: Number(weekend.value) } : {}), ...(Object.keys(discounts).length ? { discounts } : {}), ...(textToDays(arrival.value) ? { checkinDays: textToDays(arrival.value) } : {}), ...(Number(single.value) > 0 ? { singleNightSupplement: Number(single.value) } : {}) } } });
+    const updated = await api(`/units/${encodeURIComponent(unit.id)}`, { method: 'PATCH', body: { rates: { seasons: clean, ...(weekend.value !== '' ? { weekendSupplement: Number(weekend.value) } : {}), ...(Object.keys(discounts).length ? { discounts } : {}), ...(textToDays(arrival.value) ? { checkinDays: textToDays(arrival.value) } : {}), ...(Number(single.value) > 0 ? { singleNightSupplement: Number(single.value) } : {}), ...(floor.value !== '' ? { floor: Number(floor.value) } : {}), ...(ceiling.value !== '' ? { ceiling: Number(ceiling.value) } : {}) } } });
     unit.rates = updated.rates;
     toast(T('Tarieven {0} opgeslagen', unit.name));
   });
@@ -413,6 +416,12 @@ function ratesEditor(unit) {
       h('label', {}, T('Toeslag voor één nacht ({0})', currencySymbol()), single),
     ),
     h('p', { class: 'muted small' }, 'Bijv. "za" voor zaterdag tot zaterdag, of "vr, za". Leeg = elke dag. Aanvragen op een andere dag komen gewoon binnen, maar worden niet direct bevestigd.'),
+    h('h3', {}, 'Grenzen voor prijsadvies en AI-assistenten'),
+    h('p', { class: 'muted small' }, 'Lager of hoger dan dit gaan het prijsadvies en je assistenten nooit. Jij zelf wel.'),
+    h('div', { class: 'form-grid' },
+      h('label', {}, T('Laagste prijs per nacht ({0})', currencySymbol()), floor),
+      h('label', {}, T('Hoogste prijs per nacht ({0})', currencySymbol()), ceiling),
+    ),
     h('h3', {}, 'Kortingen'),
     h('p', { class: 'muted small' }, 'De hoogste korting die geldt wordt toegepast; kortingen stapelen niet. Alleen op je eigen tarieven (niet bij een live boekingssysteem).'),
     h('div', { class: 'form-grid' },
@@ -424,7 +433,56 @@ function ratesEditor(unit) {
       h('button', { type: 'button', class: 'btn small', onclick: () => { seasons.push({ name: '', from: '', to: '', ratePerNight: undefined }); draw(); } }, '+ Seizoen'),
       h('button', { type: 'button', class: 'btn small primary', onclick: save }, 'Tarieven opslaan'),
     ),
+    datePrices(unit),
   );
+}
+
+/** Price and minimum stay for single dates: they win over season and weekend. */
+function datePrices(unit) {
+  const root = h('div');
+  const first = h('input', { type: 'date' });
+  const last = h('input', { type: 'date' });
+  const price = h('input', { type: 'number', min: '0', step: '0.01' });
+  const min = h('input', { type: 'number', min: '1', max: '30', step: '1' });
+  const send = async (dates) => {
+    const r = await api(`/units/${encodeURIComponent(unit.id)}/dates`, { method: 'PUT', body: { dates } });
+    unit.rates = { ...(unit.rates ?? { seasons: [] }), dates: r.dates };
+    draw();
+    loadAdvice().catch(() => {});
+  };
+  const set = guard(async () => {
+    if (!first.value || (price.value === '' && min.value === '')) throw new Error(T('Vul een datum in, en een prijs of een minimum aantal nachten'));
+    const dates = {};
+    for (let d = new Date(`${first.value}T00:00:00Z`); d.toISOString().slice(0, 10) <= (last.value || first.value) && Object.keys(dates).length < 366; d.setUTCDate(d.getUTCDate() + 1)) {
+      const key = d.toISOString().slice(0, 10);
+      dates[key] = { ...unit.rates?.dates?.[key], ...(price.value !== '' ? { ratePerNight: Number(price.value) } : {}), ...(min.value !== '' ? { minNights: Number(min.value) } : {}) };
+    }
+    if (!Object.keys(dates).length) throw new Error(T('De laatste nacht ligt voor de eerste'));
+    await send(dates);
+    toast('Prijs voor deze data opgeslagen');
+  });
+  const draw = () => {
+    // Nights in a row with the same price are one line.
+    const groups = [];
+    for (const [date, v] of Object.entries(unit.rates?.dates ?? {})) {
+      const g = groups.at(-1);
+      const next = g && new Date(Date.parse(`${g.last}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+      if (g && next === date && g.v.ratePerNight === v.ratePerNight && g.v.minNights === v.minNights) { g.last = date; g.dates.push(date); }
+      else groups.push({ first: date, last: date, v, dates: [date] });
+    }
+    root.replaceChildren(
+      h('h3', {}, 'Prijs voor losse data'),
+      h('p', { class: 'muted small' }, 'Gaat voor op seizoen en weekendtoeslag, bijvoorbeeld bij een evenement of een gat tussen twee boekingen.'),
+      groups.length ? h('table', { class: 'table small' }, h('tbody', {}, groups.map((g) => h('tr', {},
+        h('td', {}, rangeText(g.first, g.last)),
+        h('td', {}, [g.v.ratePerNight !== undefined ? money(g.v.ratePerNight) : null, g.v.minNights !== undefined ? T('minimum {0} nacht(en)', g.v.minNights) : null].filter(Boolean).join(' · ')),
+        h('td', {}, h('button', { type: 'button', class: 'btn small ghost', 'aria-label': T('Verwijderen'), onclick: guard(() => send(Object.fromEntries(g.dates.map((x) => [x, null])))) }, '✕')))))) : '',
+      h('div', { class: 'form-grid' }, h('label', {}, 'Eerste nacht', first), h('label', {}, 'Laatste nacht', last), h('label', {}, T('Prijs/nacht {0}', currencySymbol()), price), h('label', {}, 'Min. nachten', min)),
+      h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small', onclick: set }, 'Prijs voor data opslaan')),
+    );
+  };
+  draw();
+  return root;
 }
 
 const unsavedCalendars = new Set();
@@ -608,6 +666,130 @@ $('#staff-form').addEventListener('submit', guard(async (e) => {
   await refresh();
 }));
 
+// ------------------------------------------------------------------ 2.3: assistants, their proposals, price advice, cleaning
+
+const ACCESS_LABEL = { read: 'Alleen kijken', propose: 'Voorstellen; ik keur goed', act: 'Uitvoeren na mijn ja in het gesprek' };
+const CHANGE_STATUS = { needs_confirmation: 'Wacht op jouw ja in het gesprek', waiting_for_owner: 'Wacht op jou', applied: 'Uitgevoerd', rejected: 'Afgewezen', expired: 'Verlopen', failed: 'Mislukt', undone: 'Teruggezet' };
+const dayText = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const rangeText = (a, b) => (a === b ? dayText(a) : `${dayText(a)} – ${dayText(b)}`);
+
+/** Everything around the owner's own agents, each part on its own so one slow calendar does not hold up the rest. */
+function loadHost() {
+  loadCleaning().catch(() => {});
+  if (state.me?.role === 'reception') return;
+  loadChanges().catch(() => {});
+  loadAdvice().catch(() => {});
+  if (state.me?.role === 'owner') loadAssistants().catch(() => {});
+}
+
+const decideChange = (id, what, done) => guard(async () => {
+  try { await api(`/changes/${encodeURIComponent(id)}/${what}`, { method: 'POST', body: {} }); toast(done); }
+  finally { await Promise.all([loadChanges(), refresh(), loadRequests(), loadAdvice()]); }
+});
+
+async function loadChanges() {
+  const { changes } = await api('/changes');
+  const open = changes.filter((c) => c.status === 'waiting_for_owner' || c.status === 'needs_confirmation');
+  $('#proposals').hidden = !open.length;
+  $('#proposals-list').replaceChildren(...open.map((c) => h('div', { class: 'proposal' },
+    h('p', { 'data-user-text': true }, h('strong', {}, `${c.preparedBy}: `), c.summary),
+    c.message ? h('blockquote', { 'data-user-text': true }, c.message) : null,
+    c.waitingBecause ? h('p', { class: 'small', 'data-user-text': true }, `⚠ ${c.waitingBecause}`) : null,
+    h('div', { class: 'row' },
+      h('button', { type: 'button', class: 'btn small primary', onclick: decideChange(c.id, 'approve', 'Uitgevoerd') }, 'Akkoord'),
+      h('button', { type: 'button', class: 'btn small', onclick: decideChange(c.id, 'reject', 'Afgewezen') }, 'Niet doen'),
+      h('span', { class: 'muted small' }, T('geldig tot {0}', fmtDate(c.expiresAt)))),
+  )));
+  $('#assistants-log').replaceChildren(changes.length
+    ? h('table', { class: 'table small' }, h('tbody', {}, changes.slice(0, 30).map((c) => h('tr', {},
+      h('td', { class: 'muted' }, fmtDate(c.createdAt)),
+      h('td', { 'data-user-text': true }, `${c.preparedBy}: ${c.summary}`, c.error ? h('div', { class: 'error' }, c.error) : null),
+      h('td', {}, T(CHANGE_STATUS[c.status])),
+      h('td', {}, c.canUndo ? h('button', { type: 'button', class: 'btn small', onclick: decideChange(c.id, 'undo', 'Teruggezet') }, 'Terugzetten') : null)))))
+    : h('p', { class: 'muted small' }, 'Nog niets.'));
+}
+
+async function loadAssistants() {
+  const { assistants, mcpUrl } = await api('/assistants');
+  state.hostMcpUrl = mcpUrl;
+  $('#assistants-list').replaceChildren(assistants.length
+    ? h('table', { class: 'table small' }, h('tbody', {}, assistants.map((a) => h('tr', {},
+      h('td', { 'data-user-text': true }, a.name),
+      h('td', {}, T(ACCESS_LABEL[a.access])),
+      h('td', { class: 'muted' }, a.lastSeenAt ? T('laatst actief {0}', fmtDate(a.lastSeenAt)) : T('nog niet gebruikt'), a.expiresAt ? ` · ${T('geldig tot {0}', fmtDate(a.expiresAt))}` : ''),
+      h('td', {}, h('button', { type: 'button', class: 'btn small danger', onclick: guard(async () => {
+        if (!confirm(T('Sleutel van {0} intrekken?', a.name))) return;
+        await api(`/assistants/${encodeURIComponent(a.id)}`, { method: 'DELETE' });
+        await Promise.all([loadAssistants(), loadChanges()]);
+        toast('Sleutel ingetrokken');
+      }) }, 'Intrekken'))))))
+    : h('p', { class: 'muted small' }, T('Nog geen assistent. Adres voor je AI-app: {0}', mcpUrl)));
+}
+
+$('#assistants-form').addEventListener('submit', guard(async (e) => {
+  e.preventDefault();
+  const f = e.target.elements;
+  const { assistant, key } = await api('/assistants', { method: 'POST', body: { name: f.name.value.trim(), access: f.access.value } });
+  e.target.reset();
+  await loadAssistants();
+  const copyable = (value) => {
+    const input = h('input', { readonly: true, value });
+    return h('div', { class: 'row' }, input, h('button', { type: 'button', class: 'btn small', onclick: guard(async () => { await navigator.clipboard.writeText(value); toast('Gekopieerd'); }) }, 'Kopiëren'));
+  };
+  const out = $('#assistants-new');
+  out.replaceChildren(
+    h('p', {}, h('strong', {}, T('Sleutel voor {0}', assistant.name)), ` ${T('Hij wordt maar één keer getoond.')}`),
+    copyable(key),
+    h('p', {}, 'Adres (MCP):'), copyable(state.hostMcpUrl),
+    h('p', {}, 'In Claude Code:'), copyable(`claude mcp add --transport http innli-host ${state.hostMcpUrl} --header "Authorization: Bearer ${key}"`),
+    h('p', { class: 'muted' }, 'Apps die zelf om toestemming vragen (OAuth), hebben alleen het adres nodig: je kiest daar wat de assistent mag.'),
+  );
+  out.hidden = false;
+}));
+
+async function loadAdvice() {
+  const a = await api('/price-advice');
+  $('#advice-card').hidden = false;
+  const root = $('#advice');
+  if (!a.available) { root.replaceChildren(h('p', { class: 'muted small' }, state.property.booking.connector.kind === 'none' ? 'Koppel eerst een agenda of gebruik de kamerkalender: dan weet INNLI welke nachten vrij zijn.' : 'Je prijzen komen uit je boekingssysteem. Pas ze daar aan.')); return; }
+  const errors = a.calendarErrors.length ? h('p', { class: 'error small' }, T('Agenda niet te lezen: {0}', a.calendarErrors.join('; '))) : null;
+  if (!a.suggestions.length) { root.replaceChildren(...[errors, h('p', { class: 'muted small' }, 'Geen advies: je prijzen passen bij wat er nu geboekt en gezocht wordt.')].filter(Boolean)); return; }
+  const rows = a.suggestions.slice(0, 12).map((s) => {
+    const now = s.currentPerNight.from === s.currentPerNight.to ? money(s.currentPerNight.from) : `${money(s.currentPerNight.from)} – ${money(s.currentPerNight.to)}`;
+    const what = [s.suggestedPerNight !== undefined ? `${now} → ${money(s.suggestedPerNight)}` : null, s.suggestedMinNights !== undefined ? T('minimum {0} nacht(en)', s.suggestedMinNights) : null].filter(Boolean).join(' · ');
+    return h('div', { class: 'advice-row' },
+      h('div', {}, rangeText(s.firstNight, s.lastNight), h('div', { class: 'muted', 'data-user-text': true }, s.unit)),
+      h('div', {}, h('strong', { 'data-user-text': true }, what), s.reasons.map((r) => h('div', { class: 'muted', 'data-user-text': true }, r.text))),
+      h('div', {}, h('button', { type: 'button', class: 'btn small', onclick: guard(async () => {
+        const unit = state.property.units.find((u) => u.id === s.unitId);
+        const dates = {};
+        for (let d = new Date(`${s.firstNight}T00:00:00Z`); d.toISOString().slice(0, 10) <= s.lastNight; d.setUTCDate(d.getUTCDate() + 1)) {
+          const key = d.toISOString().slice(0, 10);
+          dates[key] = { ...unit?.rates?.dates?.[key], ...(s.suggestedPerNight !== undefined ? { ratePerNight: s.suggestedPerNight } : {}), ...(s.suggestedMinNights !== undefined ? { minNights: s.suggestedMinNights } : {}) };
+        }
+        await api(`/units/${encodeURIComponent(s.unitId)}/dates`, { method: 'PUT', body: { dates } });
+        await Promise.all([refresh(), loadAdvice()]);
+        toast('Prijs aangepast');
+      }) }, 'Toepassen')));
+  });
+  root.replaceChildren(...[errors, ...rows, a.suggestions.length > rows.length ? h('p', { class: 'muted small' }, T('…en {0} meer', a.suggestions.length - rows.length)) : null].filter(Boolean));
+}
+
+async function loadCleaning() {
+  const c = await api('/turnovers');
+  state.cleaningFeed = c.feedUrl;
+  $('#cleaning').replaceChildren(...[
+    c.calendarErrors.length ? h('p', { class: 'error small' }, T('Agenda niet te lezen: {0}', c.calendarErrors.join('; '))) : null,
+    c.turnovers.length
+      ? h('table', { class: 'table small' }, h('tbody', {}, c.turnovers.map((x) => h('tr', {},
+        h('td', {}, dayText(x.date)),
+        h('td', { 'data-user-text': true }, `${x.rooms > 1 ? `${x.rooms} × ` : ''}${x.unit}`),
+        h('td', {}, x.arrivalSameDay ? h('span', { class: 'chip unconfirmed' }, 'Zelfde dag aankomst') : null, x.nextParty ? ` ${T('{0} gasten', x.nextParty.adults + x.nextParty.children)}` : '')))))
+      : h('p', { class: 'muted small' }, 'De komende twee weken komt er geen kamer vrij.'),
+  ].filter(Boolean));
+}
+$('#cleaning-feed').addEventListener('click', guard(async () => { await navigator.clipboard.writeText(state.cleaningFeed); toast('Gekopieerd'); }));
+
 function renderWebhook() {
   const hook = state.property.outboundWebhook;
   const form = $('#webhook-form');
@@ -773,7 +955,7 @@ async function loadPhotoCheck() {
 }
 
 async function loadStats() {
-  const s = await api('/stats?months=12');
+  const s = await api('/stats?months=12&ahead=3');
   const cur = (n) => new Intl.NumberFormat(LOCALE, { style: 'currency', currency: s.currency, maximumFractionDigits: 0 }).format(n);
   const month = (m) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString(LOCALE, { month: 'short', year: '2-digit', timeZone: 'UTC' });
   $('#stats').replaceChildren(
@@ -785,7 +967,7 @@ async function loadStats() {
     h('table', { class: 'table small' },
       h('thead', {}, h('tr', {}, ['Maand', 'Bezetting', 'Agents', 'Verblijfspagina', 'Website'].map((x) => h('th', {}, x)))),
       h('tbody', {}, s.months.slice().reverse().map((m) => h('tr', {},
-        h('td', {}, month(m.month)),
+        h('td', {}, month(m.month), m.upcoming ? h('span', { class: 'muted' }, ` ${T('(komt nog)')}`) : null),
         h('td', {}, `${m.occupancyPercent.toLocaleString(LOCALE)}%`),
         h('td', {}, cur(m.revenue.agent)), h('td', {}, cur(m.revenue.stay_page)), h('td', {}, cur(m.revenue.website)),
       ))),

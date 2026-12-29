@@ -383,7 +383,8 @@ export function toolError(message: string, details: ErrorDetails = {}) {
   return { content: [{ type: 'text' as const, text: `${message}\n(${extra})` }], structuredContent: { error }, isError: true };
 }
 
-async function run(fn: () => unknown) {
+/** Runs one tool call; expected errors become a tool error with a code and a hint. */
+export async function runToolSafely(fn: () => unknown) {
   try {
     return ok(await fn());
   } catch (err) {
@@ -485,7 +486,7 @@ export async function runTool(handlers: ToolHandlers, name: ToolName, args: unkn
   if (!handler) return toolError(`Unknown or unavailable tool: ${name}`, { code: 'FORBIDDEN', hint: 'This tool is not available on this connection (read-only key, or not offered here).' });
   const a = (args ?? {}) as Record<string, unknown>;
   const shaped = opts.profile === 'core' && a.detail === undefined ? { ...a, detail: 'brief' } : a;
-  return run(async () => shapeResult(name, shaped, await handler(args)));
+  return runToolSafely(async () => shapeResult(name, shaped, await handler(args)));
 }
 
 /**

@@ -29,11 +29,11 @@ export type OwnerRequest = Request & { property: Property; role: 'owner' | Staff
  * reviews). Manager: everything except staff keys, licence and full backups.
  */
 const RECEPTION: [string, RegExp][] = [
-  ['GET', /^\/(me|property|requests|questions|reviews|waitlist|wishes|audit-log|agents|conflicts|insights|analytics|agent-preview|stats|bookings\/feed|export\/requests\.csv|units\/[^/]+\/calendar)$/],
+  ['GET', /^\/(me|property|requests|questions|reviews|waitlist|wishes|audit-log|agents|conflicts|insights|analytics|agent-preview|stats|bookings\/feed|export\/requests\.csv|turnovers|units\/[^/]+\/calendar)$/],
   ['POST', /^\/(requests\/[^/]+\/(accept|decline|paid)|questions\/[^/]+\/answer|reviews\/[^/]+\/reply)$/],
   ['PUT', /^\/units\/[^/]+\/closed$/],
 ];
-const OWNER_ONLY = /^\/(staff(\/.*)?|license|backup|backups(\/.*)?|restore|guide\/register)$/;
+const OWNER_ONLY = /^\/(staff(\/.*)?|assistants(\/.*)?|license|backup|backups(\/.*)?|restore|guide\/register)$/;
 
 export function staffMayAccess(role: StaffRole, method: string, path: string): boolean {
   if (role === 'manager') return !OWNER_ONLY.test(path) || (method === 'GET' && path === '/license');
