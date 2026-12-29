@@ -37,11 +37,11 @@ Leave a comment on the issue you want to do, so nobody does the same work twice.
 
 ## Open source, now and in the future
 
-The core of INNLI is AGPL-3.0 and stays open: everything is here, for everyone. Large parties that want to build INNLI into closed software can take a commercial licence ([COMMERCIAL.md](COMMERCIAL.md)). That keeps the project affordable and independent.
+INNLI is AGPL-3.0 and stays open: everything is here, for everyone, for free. There is no paid version, and nothing you add may need a paid service to work.
 
 ## Agreements
 
 - Keep unknown facts unknown: INNLI never makes anything up for an agent.
 - Write a test with every change (`test/`), and make sure `npm test` and `npm run typecheck` pass.
 - Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
-- By sending a pull request, you agree to the [contributor agreement](CLA.md). This allows your contribution to be used under both the AGPL and the commercial licence.
+- By sending a pull request, you agree to the [contributor agreement](CLA.md).

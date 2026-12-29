@@ -36,7 +36,7 @@ INNLI is not a chatbot and not another hotel system. It has four parts:
 
 Being found, being understood by an agent and actually getting booked are three different things. INNLI covers the whole route.
 
-**Open source (AGPL-3.0), and free to run yourself.** The B&B runs INNLI itself (Raspberry Pi, own PC or a server). The **INNLI guide** is one free address for agents that relays to all self-hosted properties. INNLI takes no commission on bookings. A commercial licence is available for companies: see [Using INNLI](#using-innli).
+**Open source (AGPL-3.0), and free to run yourself.** The B&B runs INNLI itself (Raspberry Pi, own PC or a server). The **INNLI guide** is one free address for agents that relays to all self-hosted properties. INNLI takes no commission on bookings. **Everything is free, for everyone:** there is no paid version, no licence key and no paid add-on.
 
 
 ## What it does
@@ -59,7 +59,7 @@ Being found, being understood by an agent and actually getting booked are three 
 | **Reply guard** ([docs/reply-guard.md](docs/reply-guard.md)) | `check_reply` checks what an agent is about to tell the guest against what the stay actually returned: a booking that is not one yet, an amount the stay never gave, an unconfirmed fact told as certain. No language model, ten languages. `npm run grade` scores a whole conversation, as a test of a booking agent. |
 | **ACP checkout and card guarantees** ([docs/acp.md](docs/acp.md)) | Checkout sessions in the Agentic Commerce Protocol of OpenAI and Stripe, at `/acp`. An item is a quote or a stay written out in its id. Optionally a card guarantee on the property's own Stripe account: authorised at checkout, captured only when the host confirms, released otherwise. |
 | **Answer assistant** | Answers guest questions straight away in four languages, only from the owner's confirmed details and FAQ; no language model, nothing made up. What is unknown goes to the owner, with a draft of what is already known. Also as *Ask us* on the stay page. |
-| **Guide (and optional keys)** | The INNLI guide lists every installation for free, after checking it really runs at its address. Anyone running their own guide with `GIDS_LICENTIE_VEREIST=1` can issue offline-verifiable Ed25519 keys, for example for a closed network of stays. |
+| **Guide** | The INNLI guide lists every installation for free, after checking it really runs at its address. Anyone can run a guide of their own. |
 | **Guest guide** | Arrival, wifi and house information for guests with a confirmed booking, on their own page and through their agent. Door codes and passwords appear only shortly before arrival. |
 | **Price advice and cleaning** | Suggestions for the next 90 days that say why, within your own lowest and highest price, and a cleaning calendar without guest names. |
 
@@ -221,9 +221,9 @@ INNLI is an **open research project**: how can AI agents find and book small ind
 | | For whom | Cost |
 |---|---|---|
 | **Run it yourself** | Hosts and developers who run INNLI on their own computer or server. Everything in this repository, no limits. | Free (AGPL-3.0) |
-| **Commercial licence** | Platforms, PMS and channel-manager vendors that build INNLI into a product without publishing their own code. The larger licence includes INNLI Pro: all-or-nothing trips across several stays. | From € 490 a year, fixed prices: [COMMERCIAL.md](COMMERCIAL.md) |
+| **Build on it** | Platforms, booking systems and developers that use INNLI in their own product or service. If you change INNLI, you share the code of your version. The agent kit is MIT, without that condition. | Free (AGPL-3.0, agent kit MIT) |
 
-INNLI takes no commission on bookings, does not sell data of guests or hosts, and has no paid places in search results.
+Everything in INNLI is free and stays free. INNLI takes no commission on bookings, does not sell data of guests or hosts, and has no paid places in search results.
 
 Companies that want to take the whole project further: see [For companies](docs/for-companies.md).
 
@@ -236,7 +236,6 @@ Does it help your stay, or are you building an agent with it?
 ## Licence
 
 - **The program:** [GNU AGPL-3.0](LICENSE). Free to use and modify, also for your own business. If you offer a modified version over a network, you share that version's source code.
-- **A commercial licence** is available for building INNLI into your own product without sharing your code. See [COMMERCIAL.md](COMMERCIAL.md).
 - **The agent kit:** [MIT](agent-kit/LICENSE), so agents connect without conditions.
 - **The WordPress plugin:** GPL-2.0-or-later.
 - **Contributions** fall under the [contributor agreement](CLA.md).

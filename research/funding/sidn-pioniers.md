@@ -58,7 +58,7 @@ Met dit project gaan we van werkende software naar bewezen in de praktijk:
 ## Na de financiering
 
 - **Alles uit dit project blijft open beschikbaar** onder de AGPL-3.0. De gids is klein en draait voor bijna niets.
-- **Verder werken:** met een NLnet-aanvraag (zodra die weer open is) en commerciële licenties voor bedrijven die INNLI in een eigen product bouwen.
+- **Verder werken:** met een NLnet-aanvraag (zodra die weer open is).
 - **Wat we niet doen:** commissie per boeking of gegevens verkopen.
 
 ## Begroting (voorbeeld, aan te passen)

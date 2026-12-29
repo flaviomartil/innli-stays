@@ -1,6 +1,6 @@
-# For companies: licensing INNLI or taking it over
+# For companies: building on INNLI or taking it over
 
-INNLI was built by one maker. This page is for a company that wants to build on it, or take over the whole project: a PMS or channel-manager vendor, a booking-engine or website builder for accommodations, an agent platform, or a tourism organisation. It says what exists, what is proven, and what is not there yet.
+INNLI was built by one maker. Using it and building on it is free for everyone, under the AGPL-3.0. This page is for a company that wants to take over the whole project: a PMS or channel-manager vendor, a booking-engine or website builder for accommodations, an agent platform, or a tourism organisation. It says what exists, what is proven, and what is not there yet.
 
 To start a conversation, see [Getting in touch](#getting-in-touch).
 
@@ -30,8 +30,6 @@ What it does in detail: [agent-features.md](agent-features.md), [agent-integrati
 | Package names | `innli-stays` on npm and `io.github.laaielichter/innli` in the MCP registry |
 | The GitHub repository | With its history, releases, issues and the website published from `site/` |
 | Research | Research questions, datasets and measurements in [research/](../research/README.md), and two write-ups with sources: [agents-2.0.md](agents-2.0.md), [agents-2.1.md](agents-2.1.md) |
-| INNLI Pro | A closed-source add-on, not in this repository: all-or-nothing trips across several stays, for agent platforms. 6 tests against the sample stays |
-| Licence tooling | Offline-verifiable Ed25519 licence keys for a guide that only lists licensed installations (`tools/license.ts`) |
 
 ## Why it is useful to own
 
@@ -77,23 +75,23 @@ The 2.1 changes, and camper rental in 2.2, each went through a separate review p
 - **AI assistance.** Large parts of the code were written with an AI coding assistant, as the commit trailers show. A buyer should take its own advice on what that means for copyright in its jurisdiction.
 - **Future contributions** fall under the [contributor agreement](../CLA.md), which lets the maintainer license them under other terms as well.
 - **Dependencies.** 95 run-time packages, all under permissive licences (MIT, ISC, BSD); none is copyleft. The full list is in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
-- **Legal documents.** Licence, commercial agreement, contributor agreement, trade mark policy, privacy and third-party notices are listed in [legal/README.md](legal/README.md). None has been reviewed by a lawyer.
+- **Legal documents.** Licence, contributor agreement, trade mark policy, privacy and third-party notices are listed in [legal/README.md](legal/README.md). None has been reviewed by a lawyer.
 - **No secrets in the repository.** Signing keys are created per installation and stay in its data folder.
 
 ## What the licence means for a new owner
 
 - Everything published so far is under the **AGPL-3.0** (the agent kit under MIT, the WordPress plugin under GPL-2.0-or-later). That cannot be withdrawn: anyone may keep using and forking those versions.
-- The copyright holder decides how **future versions** are licensed, and can sell **commercial licences** to companies that do not want the AGPL's obligations.
+- The copyright holder decides how **future versions** are licensed.
 - The AGPL means a competitor who offers a modified INNLI as a service must publish its changes.
 - The name is separate from the code: a fork may not call itself INNLI ([TRADEMARK.md](../TRADEMARK.md)).
 
 ## How this works
 
-- **A licence** has one of three fixed prices (€ 490, € 2,500 or € 9,500 a year) and a short agreement: [COMMERCIAL.md](../COMMERCIAL.md).
+- **Building on INNLI** needs no agreement and costs nothing. Follow the [licence](../LICENSE).
 - **A takeover** goes by written offer. Say what you want to take over and what you offer. The maker answers in writing, within a week.
 - Everything is arranged in writing. No calls or meetings are needed, and none are offered.
 - The maker does not join the buyer as an employee and does not offer support after a handover, beyond answering written questions about the code for an agreed, limited time.
 
 ## Getting in touch
 
-Use the profile of the owner of this GitHub repository, or open an issue with the *Commercial* template. That issue is public: say only who you are and how to reach you.
+Use the profile of the owner of this GitHub repository, or open an issue. An issue is public: say only who you are and how to reach you.

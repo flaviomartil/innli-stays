@@ -104,7 +104,7 @@ Uitgangspunt bij elke functie: een agent moet een gast **eerlijk** kunnen helpen
 | 62 | Limieten tegen misbruik (per IP en per agent) | ✅ | |
 | 63 | Toestemming van de gast verplicht voor naam en e-mail | ✅ | `guestConsent` |
 | 64 | Gastgegevens alleen bij de B&B; automatisch gewist | ✅ | bewaartermijn |
-| 65 | Gids controleert licentie en eigendom van het adres | ✅ | |
+| 65 | Gids controleert eigendom van het adres | ✅ | |
 | 66 | Ondertekende terugmelding van boekingen | ✅ | HMAC |
 | 67 | Geen toegang tot interne netwerken via koppelingen | ✅ | |
 | 68 | Rechten per agentsleutel (alleen lezen / ook handelen) | ✅ | `scopes` |

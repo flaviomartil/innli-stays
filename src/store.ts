@@ -9,7 +9,6 @@ import type { BookingSessionRecord } from './ucp/types.ts';
 export interface Settings {
   /** Stable public id of this installation, used by the INNLI guide. */
   instanceId?: string;
-  license?: string;
   directory?: { lastRegisteredAt?: string; lastError?: string; listed?: number };
   /** Ed25519 private key (PKCS#8 PEM) this installation signs booking records with. */
   signingKey?: string;

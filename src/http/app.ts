@@ -21,7 +21,6 @@ import { LANGUAGES, PROPERTY_TYPES, type BookingRequest, type FactMap, type Prop
 import { demoEngine } from '../demo/engine.ts';
 import { registerWithGuide, wellKnown } from '../directory/register.ts';
 import { GUIDE_AGENT_HEADER, GUIDE_HOLDER_HEADER, GUIDE_IDENTITY_HEADER } from '../directory/types.ts';
-import { describeLicense, verifyLicense } from '../licensing/license.ts';
 import { RELEASE_DATE, VERSION } from '../version.ts';
 import { createMailer, type Mailer } from '../requests/mailer.ts';
 import { RequestError, RequestService, rulesOf } from '../requests/service.ts';
@@ -1162,29 +1161,10 @@ export function createApp(opts: AppOptions) {
     res.json({ restored: { requests: own(backup.requests).length, questions: own(backup.questions).length, waitlist: own(backup.waitlist).length }, from: backup.version });
   });
 
-  /** Licence and INNLI-guide status of this installation. */
-  const licenseView = () => {
-    const settings = store.getSettings();
-    return {
-      ...describeLicense(verifyLicense(settings.license)),
-      version: VERSION,
-      releaseDate: RELEASE_DATE,
-      guide: { configured: Boolean(opts.guideUrl), url: opts.guideUrl, ...settings.directory },
-    };
-  };
-  ownerApi.get('/license', (_req, res) => {
-    res.json(licenseView());
-  });
-  ownerApi.put('/license', async (req, res) => {
-    const { license } = z.object({ license: z.string().trim().max(4000) }).parse(req.body);
-    const status = verifyLicense(license);
-    if (status.state === 'invalid') {
-      res.status(400).json({ error: t('own.licenseInvalid', { reason: status.reason }) });
-      return;
-    }
-    store.updateSettings({ license });
-    if (opts.guideUrl) await registerWithGuide(store, opts.guideUrl, opts.publicUrl, opts.fetcher);
-    res.json(licenseView());
+  /** Version and INNLI-guide status of this installation. */
+  const guideView = () => ({ version: VERSION, releaseDate: RELEASE_DATE, guide: { configured: Boolean(opts.guideUrl), url: opts.guideUrl, ...store.getSettings().directory } });
+  ownerApi.get('/guide', (_req, res) => {
+    res.json(guideView());
   });
   ownerApi.post('/guide/register', async (_req, res) => {
     if (!opts.guideUrl) {
@@ -1192,7 +1172,7 @@ export function createApp(opts: AppOptions) {
       return;
     }
     const result = await registerWithGuide(store, opts.guideUrl, opts.publicUrl, opts.fetcher);
-    res.json({ ...licenseView(), ok: result.ok, message: result.message });
+    res.json({ ...guideView(), ok: result.ok, message: result.message });
   });
 
   app.use('/api/owner', ownerApi);

@@ -2,6 +2,15 @@
 
 Nederlands: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
+## 2.4.0 - 2026-12-29
+
+**Everything in INNLI is free, for everyone.** There is no paid version, no licence key and no paid add-on.
+
+- The commercial licence with yearly prices and the offer of INNLI Pro are gone. INNLI stays AGPL-3.0, the agent kit MIT and the WordPress plugin GPL-2.0-or-later.
+- Licence keys are removed from the server, the dashboard, the command line and the guide, with their limits on stays, rooms and updates. The guide lists every installation for free, up to 100 stays each. An installation that still sends an old key is listed as well.
+- Removed with them: `GET` and `PUT /api/owner/license` (the version and guide status are at `GET /api/owner/guide`), the command `license`, and the settings `GIDS_LICENTIE_VEREIST` and `INNLI_LICENSE_PUBLIC_KEY`.
+- The hosting guide shows a way to a fixed address without buying a domain name.
+
 ## 2.3.1 - 2026-12-29
 
 - A new version on `main` is now released by itself: GitHub release, npm, Docker and the MCP Registry.
@@ -219,7 +228,7 @@ Agents and stays find each other. We looked into where things go wrong most betw
   - numbers and links in cut texts got mangled ("8.00" became "8. 00").
 
 ### Open source
-- INNLI is now open source under the [GNU AGPL-3.0](LICENSE), with a [commercial licence](COMMERCIAL.md) for anyone who wants to build INNLI into closed software. The agent-kit is MIT, the WordPress plugin stays GPL. Contributions fall under the [CLA](CLA.md).
+- INNLI is now open source under the [GNU AGPL-3.0](LICENSE), with a commercial licence for anyone who wants to build INNLI into closed software. The agent-kit is MIT, the WordPress plugin stays GPL. Contributions fall under the [CLA](CLA.md).
 - The public INNLI guide lists every installation for free. A licence key is no longer needed.
 - Anyone running their own guide can still list only installations with a key, with `GIDS_LICENTIE_VEREIST=1`.
 

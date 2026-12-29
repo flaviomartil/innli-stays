@@ -51,4 +51,4 @@ Maak vóór iedere update een back-up (map `data/`, of bij Docker het volume).
 
 ## Hulp
 
-Open een issue op GitHub (tabblad *Issues*). Vermeld je versie. Die staat in het dashboard onder *Overzicht → Licentie & INNLI-gids*, of op `http://localhost:3000/health`.
+Open een issue op GitHub (tabblad *Issues*). Vermeld je versie. Die staat in het dashboard onder *Overzicht → INNLI-gids*, of op `http://localhost:3000/health`.

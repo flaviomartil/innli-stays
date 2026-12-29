@@ -55,7 +55,7 @@ Give everyone their own key (Dashboard → *Booking & details* → *Staff*):
 |---|---|
 | **Reception** | Accept and decline requests, answer questions, room calendar (stop-sell), reviews, overview. Sees no secrets. |
 | **Manager** | Everything reception may do, plus rooms, prices, rate plans, details and the webhook. |
-| **Owner** | Everything, plus staff keys, the licence and backups. |
+| **Owner** | Everything, plus staff keys and backups. |
 
 Every decision shows who made it ("handled by Noor"). When someone leaves, revoke their key; it stops working at once.
 

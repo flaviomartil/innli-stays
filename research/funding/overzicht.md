@@ -1,10 +1,10 @@
-# Financiering: waar, wanneer, en later verdienen
+# Financiering: waar en wanneer
 
 Gecontroleerd op 19 oktober 2026. Fondsen veranderen vaak: controleer de officiële pagina voordat je aanvraagt.
 
 ## Nu
 
-INNLI wordt gefinancierd uit eigen middelen van de maker. Er is geen externe financiering, en de licentie is AGPL-3.0. Onderstaande fondsen en verdienmodellen zijn opties voor later, geen lopende aanvragen.
+INNLI wordt gefinancierd uit eigen middelen van de maker. Er is geen externe financiering, en de licentie is AGPL-3.0. Onderstaande fondsen zijn opties voor later, geen lopende aanvragen.
 
 ## Fondsen
 
@@ -22,18 +22,11 @@ INNLI wordt gefinancierd uit eigen middelen van de maker. Er is geen externe fin
 3. Een universitaire partner voor grotere calls.
 4. Donaties via de *Sponsor*-knop.
 
-## Later verdienen
+## INNLI is gratis
 
-Wat nu geldt:
-- **Licentie:** de kern is AGPL-3.0. Wie INNLI gesloten in een eigen product wil bouwen, koopt een commerciële licentie ([COMMERCIAL.md](../../COMMERCIAL.nl.md)). Een B&B of hotel mist zonder betalen niets.
+- **Voor iedereen:** er is geen betaalde versie, geen licentiesleutel en geen betaalde uitbreiding. De kern is AGPL-3.0.
 - **Standaarden:** het paspoort, de toestemmings-hash en de uitwisseling van verblijfswensen worden open specificaties die iedereen mag implementeren.
 - **Gegevens:** die blijven bij de eigenaar. Iedereen kan een eigen installatie of een eigen gids draaien.
-
-Verdienen gebeurt op drie manieren, alle drie zonder een dienst te hoeven draaien:
-
-- **Commerciële licenties** voor bedrijven, tegen vaste prijzen ([COMMERCIAL.nl.md](../../COMMERCIAL.nl.md)).
-- **Overname van het hele project** door een bedrijf dat het verder wil brengen ([docs/for-companies.md](../../docs/for-companies.md)).
-- **Fondsen** voor het open onderzoek (zie hierboven).
 
 Wat we níet doen: commissie per boeking, gegevens van gasten of eigenaren verkopen, of advertentieplekken in zoekresultaten. Dat zou de onafhankelijkheid ondermijnen waar het project om draait.
 

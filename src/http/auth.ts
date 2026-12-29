@@ -33,10 +33,10 @@ const RECEPTION: [string, RegExp][] = [
   ['POST', /^\/(requests\/[^/]+\/(accept|decline|paid)|questions\/[^/]+\/answer|reviews\/[^/]+\/reply)$/],
   ['PUT', /^\/units\/[^/]+\/closed$/],
 ];
-const OWNER_ONLY = /^\/(staff(\/.*)?|assistants(\/.*)?|license|backup|backups(\/.*)?|restore|guide\/register)$/;
+const OWNER_ONLY = /^\/(staff(\/.*)?|assistants(\/.*)?|backup|backups(\/.*)?|restore|guide\/register)$/;
 
 export function staffMayAccess(role: StaffRole, method: string, path: string): boolean {
-  if (role === 'manager') return !OWNER_ONLY.test(path) || (method === 'GET' && path === '/license');
+  if (role === 'manager') return !OWNER_ONLY.test(path);
   return RECEPTION.some(([m, re]) => m === method && re.test(path));
 }
 

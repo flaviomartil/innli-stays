@@ -1,10 +1,9 @@
 import { t } from '../i18n/index.ts';
 import { randomBytes } from 'node:crypto';
 import type { Fetcher } from '../connectors/availability.ts';
-import { describeLicense, verifyLicense } from '../licensing/license.ts';
 import type { Store } from '../store.ts';
 import { publicSigningKey } from '../security/signing.ts';
-import { RELEASE_DATE, VERSION } from '../version.ts';
+import { VERSION } from '../version.ts';
 import type { RegistrationRequest, WellKnown } from './types.ts';
 
 const REGISTER_EVERY_MS = 12 * 3_600_000;
@@ -18,10 +17,8 @@ export function ensureInstanceId(store: Store): string {
 }
 
 export function wellKnown(store: Store): WellKnown {
-  const status = verifyLicense(store.getSettings().license);
   return {
     instanceId: ensureInstanceId(store),
-    licenseId: 'license' in status ? status.license.id : undefined,
     version: VERSION,
     signingKey: publicSigningKey(store),
   };
@@ -31,9 +28,7 @@ export function buildRegistration(store: Store, publicUrl: string): Registration
   return {
     instanceId: ensureInstanceId(store),
     instanceUrl: publicUrl.replace(/\/$/, ''),
-    license: store.getSettings().license,
     version: VERSION,
-    releaseDate: RELEASE_DATE,
     properties: store
       .listProperties()
       .filter((p) => p.published)
@@ -57,13 +52,6 @@ export function buildRegistration(store: Store, publicUrl: string): Registration
  * are shared; the guide asks this installation for everything else live.
  */
 export async function registerWithGuide(store: Store, guideUrl: string, publicUrl: string, fetcher: Fetcher = fetch): Promise<{ ok: boolean; message: string }> {
-  // Without a key the guide decides (the public guide is open); a broken key is never sent.
-  const status = verifyLicense(store.getSettings().license);
-  if (status.state === 'invalid') {
-    const license = describeLicense(status);
-    store.updateSettings({ directory: { lastError: license.title.toLowerCase() } });
-    return { ok: false, message: license.detail };
-  }
   const body = buildRegistration(store, publicUrl);
   try {
     const res = await fetcher(`${guideUrl.replace(/\/$/, '')}/api/gids/register`, {
@@ -72,11 +60,10 @@ export async function registerWithGuide(store: Store, guideUrl: string, publicUr
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(20_000),
     });
-    const data = (await res.json().catch(() => ({}))) as { error?: string; listed?: number; overRoomLimit?: string[] };
+    const data = (await res.json().catch(() => ({}))) as { error?: string; listed?: number };
     if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
     store.updateSettings({ directory: { lastRegisteredAt: new Date().toISOString(), listed: data.listed ?? body.properties.length } });
-    const over = data.overRoomLimit?.length ? ` ${t('own.guideOverRooms', { names: data.overRoomLimit.join(', ') })}` : '';
-    return { ok: true, message: `${t('own.guideListed', { n: data.listed ?? body.properties.length })}${over}` };
+    return { ok: true, message: t('own.guideListed', { n: data.listed ?? body.properties.length }) };
   } catch (err) {
     const message = (err as Error).message;
     store.updateSettings({ directory: { ...store.getSettings().directory, lastError: message } });

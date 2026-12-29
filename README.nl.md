@@ -10,7 +10,7 @@ INNLI is geen chatbot en geen nieuw hotelsysteem. Het is een **accommodatiepaspo
 
 Vindbaar zijn, door een agent begrepen worden en daadwerkelijk geboekt kunnen worden zijn drie verschillende dingen. INNLI ondersteunt de hele route.
 
-**Open source (AGPL-3.0), en gratis om zelf te draaien.** De B&B draait INNLI zelf (Raspberry Pi, eigen pc of server). De **INNLI-gids** is één gratis adres voor agents dat doorverwijst naar alle zelf-gehoste accommodaties. INNLI rekent geen commissie over boekingen. Voor bedrijven is er een commerciële licentie: zie [INNLI gebruiken](#innli-gebruiken).
+**Open source (AGPL-3.0), en gratis om zelf te draaien.** De B&B draait INNLI zelf (Raspberry Pi, eigen pc of server). De **INNLI-gids** is één gratis adres voor agents dat doorverwijst naar alle zelf-gehoste accommodaties. INNLI rekent geen commissie over boekingen. **Alles is gratis, voor iedereen:** er is geen betaalde versie, geen licentiesleutel en geen betaalde uitbreiding.
 
 ## Wat er in deze versie zit
 
@@ -45,7 +45,6 @@ Vindbaar zijn, door een agent begrepen worden en daadwerkelijk geboekt kunnen wo
 | **Valuta** | Per accommodatie: EUR, GBP, CHF, DKK, SEK, NOK, PLN, CZK, HUF, RON, ISK, USD, CAD, AUD of NZD, standaard die van het land. INNLI rekent nooit om; een budget wordt alleen binnen één valuta vergeleken. |
 | **Snel** | Append-only opslag met indexen, en parallelle live controles. Gemeten tot 10.000× sneller schrijven en 9× sneller zoeken bij live boekingssystemen; zie [docs/prestaties.md](docs/nl/prestaties.md) en `npm run bench`. |
 | **Installatiewizard** | Eerste start in de browser met een eenmalige installatiecode uit de console; stappenlijst *Aan de slag*; back-up downloaden. |
-| **Licentiesleutels (optioneel)** (`src/licensing`, `tools/license.ts`) | Niet nodig: de openbare gids is open. Wie zelf een gids draait met `GIDS_LICENTIE_VEREIST=1`, kan offline te controleren sleutels (Ed25519) uitgeven, bijvoorbeeld voor een besloten netwerk van verblijven. |
 | **INNLI-gids** (`src/directory`) | Eén MCP-adres voor agentpartners. Zelf-gehoste installaties melden zich gratis aan (de gids controleert dat ze echt op hun adres draaien); vragen worden live doorgestuurd. De gids bewaart geen prijzen, agenda's of gastgegevens. |
 | **Demo-boekingssysteem** (`src/demo`) | Een nep-boekingssysteem dat het live-contract implementeert, iCal-feeds en demo-websites serveert, en boekingen terugmeldt. Drie fictieve accommodaties tonen bevestigde, onbevestigde en onbekende gegevens. |
 
@@ -185,16 +184,16 @@ curl -X POST localhost:3000/api/admin/agents -H "authorization: Bearer $INNLI_AD
 
 ## Onderzoek
 
-INNLI is een **open onderzoeksproject**: hoe vinden en boeken AI-agents kleine accommodaties eerlijk, veilig en zuinig, zonder tussenpersoon? De onderzoeksvragen, meetmethodes en eerste resultaten staan in [research/](research/README.nl.md). Alles is reproduceerbaar met `npm run measure` en `npm run research:injection`. Het project wordt nu uit eigen middelen gefinancierd; fondsen en verdienen zijn opties voor later en houden het project open ([research/funding/](research/funding/overzicht.md)). Citeren: [CITATION.cff](CITATION.cff).
+INNLI is een **open onderzoeksproject**: hoe vinden en boeken AI-agents kleine accommodaties eerlijk, veilig en zuinig, zonder tussenpersoon? De onderzoeksvragen, meetmethodes en eerste resultaten staan in [research/](research/README.nl.md). Alles is reproduceerbaar met `npm run measure` en `npm run research:injection`. Het project wordt nu uit eigen middelen gefinancierd; fondsen zijn een optie voor later ([research/funding/](research/funding/overzicht.md)). Citeren: [CITATION.cff](CITATION.cff).
 
 ## INNLI gebruiken
 
 | | Voor wie | Kosten |
 |---|---|---|
 | **Zelf draaien** | Eigenaren en ontwikkelaars die INNLI op hun eigen computer of server draaien. Alles in deze repository, zonder beperkingen. | Gratis (AGPL-3.0) |
-| **Commerciële licentie** | Platforms en leveranciers van een PMS of channel manager die INNLI in een product bouwen zonder hun eigen code te publiceren. Bij de grotere licentie hoort INNLI Pro: alles-of-niets-reizen over meerdere verblijven. | Vanaf € 490 per jaar, vaste prijzen: [COMMERCIAL.nl.md](COMMERCIAL.nl.md) |
+| **Erop bouwen** | Platforms, boekingssystemen en ontwikkelaars die INNLI in hun eigen product of dienst gebruiken. Pas je INNLI aan, dan deel je de code van jouw versie. De agent-kit is MIT, zonder die voorwaarde. | Gratis (AGPL-3.0, agent-kit MIT) |
 
-INNLI rekent geen commissie over boekingen, verkoopt geen gegevens van gasten of eigenaren, en heeft geen betaalde plekken in zoekresultaten.
+Alles in INNLI is gratis en blijft gratis. INNLI rekent geen commissie over boekingen, verkoopt geen gegevens van gasten of eigenaren, en heeft geen betaalde plekken in zoekresultaten.
 
 Bedrijven die het hele project verder willen brengen: zie [For companies](docs/for-companies.md) (Engels).
 
@@ -207,7 +206,6 @@ Helpt het je verblijf, of bouw je er een agent mee?
 ## Licentie
 
 - **Het programma:** [GNU AGPL-3.0](LICENSE). Gratis te gebruiken en aan te passen, ook voor je eigen bedrijf. Bied je een aangepaste versie aan via internet, dan deel je de broncode van die versie.
-- **Een commerciële licentie** is er voor wie INNLI in een eigen product wil bouwen zonder de eigen code te delen. Zie [COMMERCIAL.md](COMMERCIAL.nl.md).
 - **De agent-kit:** [MIT](agent-kit/LICENSE), zodat agents zonder voorwaarden koppelen.
 - **De WordPress-plugin:** GPL-2.0-or-later.
 - **Bijdragen** vallen onder de [bijdragersovereenkomst](CLA.nl.md).

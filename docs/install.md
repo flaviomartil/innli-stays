@@ -51,4 +51,4 @@ Make a backup before every update (the `data/` folder, or the volume if you use 
 
 ## Help
 
-Open an issue on GitHub (the *Issues* tab). Include your version number. You can find it in the dashboard under *Overview → Licence & INNLI guide*, or at `http://localhost:3000/health`.
+Open an issue on GitHub (the *Issues* tab). Include your version number. You can find it in the dashboard under *Overview → INNLI guide*, or at `http://localhost:3000/health`.

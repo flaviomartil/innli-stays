@@ -106,7 +106,7 @@ The starting point for every feature: an agent must be able to help a guest **ho
 | 62 | Limits against abuse (per IP and per agent) | ✅ | |
 | 63 | Guest's permission required for name and e-mail | ✅ | `guestConsent` |
 | 64 | Guest data only at the B&B; deleted automatically | ✅ | retention period |
-| 65 | Guide checks the licence and ownership of the address | ✅ | |
+| 65 | Guide checks ownership of the address | ✅ | |
 | 66 | Signed reporting back of bookings | ✅ | HMAC |
 | 67 | No access to internal networks through connections | ✅ | |
 | 68 | Permissions per agent key (read only / also act) | ✅ | `scopes` |

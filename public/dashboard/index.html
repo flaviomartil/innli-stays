@@ -118,17 +118,11 @@
             <textarea id="embed-code" rows="3" readonly></textarea>
           </details>
         </div>
-        <div class="card" id="license-card">
-          <div class="row" style="justify-content: space-between">
-            <div><h2 style="margin:0">Licentie &amp; INNLI-gids</h2><p class="muted small" id="license-detail"></p></div>
-            <span class="chip" id="license-state"></span>
-          </div>
+        <div class="card" id="guide-card">
+          <h2 style="margin:0">INNLI-gids</h2>
           <p class="small" id="guide-status"></p>
-          <form id="license-form" class="row">
-            <input id="license-key" placeholder="INNLI-…" autocomplete="off">
-            <button class="btn">Licentie activeren</button>
-            <button class="btn ghost" type="button" id="guide-register">Nu aanmelden bij de gids</button>
-          </form>
+          <p class="muted small" id="guide-version"></p>
+          <button class="btn ghost" type="button" id="guide-register">Nu aanmelden bij de gids</button>
         </div>
         <div class="card" id="stats-card">
           <h2>Bezetting en omzet <span class="muted small">(12 maanden)</span></h2>
@@ -388,7 +382,7 @@
             </form>
             <div class="card" id="staff-card" data-owner-only>
               <h2>Personeel</h2>
-              <p class="muted small">Geef receptie en managers elk een eigen sleutel. <strong>Receptie</strong> handelt aanvragen, vragen, beoordelingen en de kamerkalender af. Een <strong>manager</strong> mag ook kamers, prijzen en gegevens aanpassen. Alleen jij beheert sleutels, licentie en back-ups. Wie vertrekt, verwijder je hier: die sleutel werkt dan meteen niet meer.</p>
+              <p class="muted small">Geef receptie en managers elk een eigen sleutel. <strong>Receptie</strong> handelt aanvragen, vragen, beoordelingen en de kamerkalender af. Een <strong>manager</strong> mag ook kamers, prijzen en gegevens aanpassen. Alleen jij beheert sleutels en back-ups. Wie vertrekt, verwijder je hier: die sleutel werkt dan meteen niet meer.</p>
               <div id="staff-list"></div>
               <form id="staff-form" class="row">
                 <input name="name" placeholder="Naam, bijv. Receptie avond" required minlength="2" maxlength="80">

@@ -55,7 +55,7 @@ Geef iedereen een eigen sleutel (Dashboard → *Boeking & gegevens* → *Persone
 |---|---|
 | **Receptie** | Aanvragen accepteren en afwijzen, vragen beantwoorden, kamerkalender (stop-sell), beoordelingen, overzicht. Ziet geen geheimen. |
 | **Manager** | Alles van de receptie, plus kamers, prijzen, tariefplannen, gegevens en de webhook. |
-| **Eigenaar** | Alles, plus sleutels voor personeel, licentie en back-ups. |
+| **Eigenaar** | Alles, plus sleutels voor personeel en back-ups. |
 
 Bij elke beslissing staat wie die nam ("afgehandeld door Noor"). Vertrekt iemand, dan trek je de sleutel in; die werkt dan meteen niet meer.
 

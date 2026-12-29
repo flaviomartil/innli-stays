@@ -586,7 +586,7 @@ describe('2.1: know your agent, protected holds and UCP lodging', () => {
     const call = async (client: Client, name: string, args: Json) => ((await client.callTool({ name, arguments: args })) as Json).structuredContent as Json;
 
     before(async () => {
-      const guide = new Guide({ fetcher: fetch, requireHttps: false, requireLicense: false });
+      const guide = new Guide({ fetcher: fetch, requireHttps: false });
       guideServer = createServer(createGuideApp(guide, { insecureAgentDirectories: true }));
       await new Promise<void>((r) => guideServer.listen(0, '127.0.0.1', r));
       guideUrl = `http://127.0.0.1:${(guideServer.address() as AddressInfo).port}`;

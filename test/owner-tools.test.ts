@@ -95,14 +95,14 @@ describe('1.1: owner tools: photos, booking calendar, export, figures, backups',
     const target = join(data, '..', `innli-backups-${Date.now()}`);
     try {
       const store = new Store(join(data, 'innli.json'));
-      store.updateSettings({ license: 'x' });
+      store.updateSettings({ instanceId: 'ins_000000000001' });
       store.flush();
-      writeFileSync(join(data, 'licentie-prive-sleutel.pem'), 'secret');
+      writeFileSync(join(data, 'prive-sleutel.pem'), 'secret');
       for (let i = 0; i < 4; i++) backupNow(store, join(data, 'innli.json'), target, { keep: 2, now: new Date(Date.UTC(2026, 0, 1 + i)) });
       const days = listBackups(target);
       assert.deepEqual(days.map((d) => d.day), ['2026-01-04', '2026-01-03']);
       assert.ok(readdirSync(days[0].folder).includes('innli.json'));
-      assert.ok(!readdirSync(days[0].folder).some((f) => f.endsWith('.pem')), 'never copies the licence key');
+      assert.ok(!readdirSync(days[0].folder).some((f) => f.endsWith('.pem')), 'never copies a private key');
       assert.throws(() => backupNow(store, join(data, 'innli.json'), join(data, 'b')), /outside/);
     } finally {
       rmSync(data, { recursive: true, force: true });
