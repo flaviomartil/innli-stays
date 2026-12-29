@@ -8,16 +8,13 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { REMOVED, scanText } from '../src/agent/hostText.ts';
 import { createGuideApp } from '../src/directory/app.ts';
 import { Guide } from '../src/directory/guide.ts';
-import { registerWithGuide } from '../src/directory/register.ts';
+import { buildRegistration, registerWithGuide } from '../src/directory/register.ts';
 import { addDays } from '../src/domain/dates.ts';
-import { generateVendorKeys, issueLicense } from '../src/licensing/license.ts';
 import { canonical, verifyRecord } from '../src/security/signing.ts';
 import { freeWindow, ownerKey, startTestServer, type TestServer } from './helpers.ts';
 
 type Json = Record<string, any>;
 
-const keys = generateVendorKeys();
-process.env.INNLI_LICENSE_PUBLIC_KEY = keys.publicKeyBase64;
 
 const connect = async (url: string, headers: Record<string, string> = {}) => {
   const client = new Client({ name: 'agent', version: '1' });
@@ -265,7 +262,6 @@ describe('2.0: stay wishes through the INNLI guide', () => {
     await new Promise<void>((r) => guideServer.listen(0, '127.0.0.1', r));
     guideUrl = `http://127.0.0.1:${(guideServer.address() as AddressInfo).port}`;
     instance = await startTestServer({ hotel: true });
-    instance.store.updateSettings({ license: issueLicense(keys.privateKeyPem, { id: 'lic_wish', name: 'Test', maxProperties: 10, maxRooms: 1000, updatesUntil: '2099-01-01' } as never) });
     assert.equal((await registerWithGuide(instance.store, guideUrl, instance.url)).ok, true);
     client = await connect(`${guideUrl}/mcp`, { 'x-agent-name': 'Gids-agent' });
   });
@@ -296,9 +292,9 @@ describe('2.0: stay wishes through the INNLI guide', () => {
   });
 });
 
-describe('2.0: the open guide lists installations without a licence key', () => {
+describe('2.0: the guide is open and free', () => {
   it('lists an installation that proves it runs at its address', async () => {
-    const guide = new Guide({ fetcher: fetch, requireHttps: false, requireLicense: false });
+    const guide = new Guide({ fetcher: fetch, requireHttps: false });
     const server = createServer(createGuideApp(guide));
     await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
     const guideUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -306,11 +302,11 @@ describe('2.0: the open guide lists installations without a licence key', () => 
     try {
       const r = await registerWithGuide(instance.store, guideUrl, instance.url);
       assert.equal(r.ok, true, r.message);
-      assert.equal(guide.active()[0].licenseId, undefined);
       assert.equal(guide.active()[0].properties.length, 3);
-      // A broken key is still refused, open guide or not.
-      instance.store.updateSettings({ license: 'INNLI-kapot.kapot' });
-      assert.equal((await registerWithGuide(instance.store, guideUrl, instance.url)).ok, false);
+      // Installations from before 2.4 may still send a key; it changes nothing.
+      const old = { ...buildRegistration(instance.store, instance.url), license: 'INNLI-old.key', releaseDate: '2026-10-06' };
+      const again = await fetch(`${guideUrl}/api/gids/register`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(old) });
+      assert.deepEqual([again.status, (await again.json()).listed], [200, 3]);
     } finally {
       await instance.close();
       await new Promise((r) => server.close(r));

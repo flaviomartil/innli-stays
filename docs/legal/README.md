@@ -5,7 +5,6 @@ Where each legal matter of INNLI is written down, and what has and has not been 
 | Subject | Document | Applies to |
 |---|---|---|
 | Licence of the code | [LICENSE](../../LICENSE) (AGPL-3.0); MIT for `agent-kit/`, GPL-2.0-or-later for `wordpress-plugin/` | Everyone who uses or changes INNLI |
-| Commercial licence and prices | [COMMERCIAL.md](../../COMMERCIAL.md), [commercial-licence-agreement.md](../commercial-licence-agreement.md) | Companies that build INNLI into a closed product |
 | Contributions | [CLA.md](../../CLA.md) | Anyone who sends a change |
 | The name and logo | [TRADEMARK.md](../../TRADEMARK.md) | Forks, hosts, resellers |
 | Other people's code in INNLI | [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md), and `site/fonts/LICENSE-*.txt` for the website's fonts | Distributors |

@@ -6,7 +6,6 @@
  *   node src/cli.ts list                  list accommodations          (Dutch: lijst)
  *   node src/cli.ts new-key <id>          replace a lost owner key     (nieuwe-sleutel)
  *   node src/cli.ts agent <name> [--read-only]   key for an agent partner (--alleen-lezen)
- *   node src/cli.ts license <key>         activate a purchased licence (licentie)
  *
  * Stop the server first: it keeps its own copy of the data in memory.
  */
@@ -17,7 +16,6 @@ import { createInterface } from 'node:readline/promises';
 import { loadConfig } from './config.ts';
 import { hashKey, newKey } from './http/auth.ts';
 import { chooseInstallationLang, defaultLang } from './i18n/index.ts';
-import { describeLicense, verifyLicense } from './licensing/license.ts';
 import { PROPERTY_TYPES } from './domain/types.ts';
 import { createProperty } from './properties.ts';
 import { Store } from './store.ts';
@@ -136,23 +134,6 @@ function agent(args: string[]) {
   console.log(tx(`Agentsleutel voor ${name}${readOnly ? ' (alleen lezen)' : ''}: ${key}\nDe agent gebruikt: Authorization: Bearer <sleutel> op ${config.publicUrl}/mcp`, `Agent key for ${name}${readOnly ? ' (read only)' : ''}: ${key}\nThe agent uses: Authorization: Bearer <key> on ${config.publicUrl}/mcp`));
 }
 
-function license(key: string | undefined) {
-  if (!key) {
-    const d = describeLicense(verifyLicense(store.getSettings().license));
-    console.log(`${d.title}\n${d.detail}`);
-    return;
-  }
-  const status = verifyLicense(key);
-  const d = describeLicense(status);
-  if (status.state === 'invalid') {
-    console.error(`${d.title}: ${d.detail}`);
-    process.exit(1);
-  }
-  store.updateSettings({ license: key });
-  store.flush();
-  console.log(`${d.title}\n${d.detail}`);
-}
-
 switch (command) {
   case 'init':
     await init();
@@ -168,10 +149,6 @@ switch (command) {
   case 'agent':
     agent(args);
     break;
-  case 'license':
-  case 'licentie':
-    license(args[0]);
-    break;
   default:
-    console.log(tx('Gebruik: node src/cli.ts init | lijst | nieuwe-sleutel <id> | agent <naam> | licentie [sleutel]', 'Use: node src/cli.ts init | list | new-key <id> | agent <name> | license [key]'));
+    console.log(tx('Gebruik: node src/cli.ts init | lijst | nieuwe-sleutel <id> | agent <naam>', 'Use: node src/cli.ts init | list | new-key <id> | agent <name>'));
 }

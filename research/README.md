@@ -2,7 +2,7 @@
 
 Nederlands: [README.nl.md](README.nl.md).
 
-**Status (October 2026):** INNLI is an open research project under the AGPL-3.0 (with a commercial licence for those who need one), funded from the maker's own means. There is no external funding. Public funds are an option for later; so is earning money, and only in ways that do not harm the open character (see [funding/overzicht.md](funding/overzicht.md) (in Dutch)).
+**Status (October 2026):** INNLI is an open research project under the AGPL-3.0, funded from the maker's own means. There is no external funding. Public funds are an option for later (see [funding/overzicht.md](funding/overzicht.md), in Dutch). INNLI itself is free and stays free.
 
 ## The question
 

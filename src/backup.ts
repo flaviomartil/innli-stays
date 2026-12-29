@@ -20,7 +20,7 @@ export function backupNow(store: Store, dataFile: string, targetDir: string, opt
   const prefix = basename(dataFile).replace(/\.json$/, '');
   let files = 0;
   for (const f of readdirSync(source)) {
-    // The data file and its logs; never secrets like the licence private key.
+    // The data file and its logs; never private keys.
     if (!(f === basename(dataFile) || (f.startsWith(`${prefix}.`) && f.endsWith('.jsonl')))) continue;
     cpSync(join(source, f), join(folder, f));
     files++;

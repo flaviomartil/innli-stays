@@ -16,12 +16,12 @@ This applies both to a B&B's installation and to your guide. Prices checked in O
 | **B. Oracle Cloud Always Free + Cloudflare Tunnel** | €0 + domain name | A real server in a data centre, free | Credit card needed to sign up; free capacity is not always available and can change (in June 2026 Oracle halved the free ARM capacity to 2 cores / 12 GB, which is still plenty) |
 | **C. Hetzner CX23 (2 vCPU, 4 GB)** | €5.49 + €0.50 for IPv4 | Reliable, in the EU, simple | Costs money from day one (Hetzner raised its prices in June 2026) |
 
-You need a fixed address: agents and guests must see an address they can trust (e.g. `innli.your-bnb.com`). A *Cloudflare named tunnel* needs a domain whose DNS is at Cloudflare; a B&B with its own website can use a subdomain of it. The free *Quick Tunnel* (`*.trycloudflare.com`) works without a domain, but the address changes every time it restarts: only suitable for testing.
+You need a fixed address: agents and guests must see an address they can trust (e.g. `innli.your-bnb.com`). A *Cloudflare named tunnel* needs a domain whose DNS is at Cloudflare (or take the [free address](#a-free-fixed-address-without-buying-a-domain-name) below); a B&B with its own website can use a subdomain of it. The free *Quick Tunnel* (`*.trycloudflare.com`) works without a domain, but the address changes every time it restarts: only suitable for testing.
 
 ### Advice if you have no starting capital
 
 - **Your guide:** on option A or B. It is small (a list of installations, no guest data), so it costs €0 plus your domain name. Only move to option C once there are many installations.
-- **The B&B:** a Raspberry Pi or old PC that is always on (option A) is the cheapest for most B&Bs. Anyone who does not want that can choose option B or C at their own expense. You could offer paid installation help.
+- **The B&B:** a Raspberry Pi or old PC that is always on (option A) is the cheapest for most B&Bs. Anyone who does not want that can choose option B or C at their own expense.
 
 ## Installation
 
@@ -34,7 +34,7 @@ npm install --omit=dev
 npm start            # shows an installation code; open http://localhost:3000/dashboard/ and follow the wizard
 ```
 
-Set `INNLI_GIDS_URL` to the address of the guide, and the installation registers itself automatically (at start-up and every 12 hours). No licence key is needed.
+Set `INNLI_GIDS_URL` to the address of the guide, and the installation registers itself automatically (at start-up and every 12 hours). This is free.
 
 ### With Docker (recommended on a server or Raspberry Pi)
 
@@ -55,6 +55,17 @@ The image works on ordinary PCs and on ARM (Raspberry Pi 4/5, Oracle Ampere). Da
 5. `docker compose --profile tunnel up -d`
 
 Without Docker: install `cloudflared` and run `cloudflared tunnel run --token <token>`.
+
+### A free fixed address, without buying a domain name
+
+[Duck DNS](https://www.duckdns.org) gives you a free name such as `your-bnb.duckdns.org`, and [Caddy](https://caddyserver.com) gives it HTTPS. Nothing has to be paid. You do have to open two ports in your router. If your website already has a domain name, a subdomain of that is free as well and looks more trustworthy.
+
+1. Make a name at Duck DNS and follow its instructions to keep it pointed at your home address.
+2. In your router, forward ports 80 and 443 to the computer that runs INNLI.
+3. Start INNLI with `INNLI_PUBLIC_URL=https://your-bnb.duckdns.org`.
+4. Install Caddy and run `caddy reverse-proxy --from your-bnb.duckdns.org --to localhost:3000`. It arranges the certificate itself.
+
+Some internet providers share one address between customers. Ports cannot be opened then: use a tunnel instead.
 
 To test quickly without a domain: `cloudflared tunnel --url http://localhost:3000` gives you a temporary `trycloudflare.com` address.
 

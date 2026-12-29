@@ -37,7 +37,7 @@ Alles is reproduceerbaar met de scripts in deze repo. Gastgegevens komen nooit i
 
 - [../docs/agents-2.0.md](../docs/nl/agents-2.0.md): de tien grootste knelpunten tussen agents en accommodaties, met bronnen.
 - [../docs/onderzoek-knelpunten.md](../docs/nl/onderzoek-knelpunten.md): eerder onderzoek naar boeken via agents.
-- [funding/](funding/): fondsen, conceptaanvragen en het plan om later te verdienen.
+- [funding/](funding/): fondsen en conceptaanvragen.
 
 ## Citeren
 
@@ -45,4 +45,4 @@ Zie [../CITATION.cff](../CITATION.cff).
 
 ---
 
-**English summary.** INNLI is an open research project on how AI agents can find and book small independent accommodations honestly, safely and efficiently, without an intermediary owning the data or the customer. It has six questions: efficiency, prompt-injection safety, consent, matchmaking through stay wishes, trust signals and discoverability. The first results are reproducible with `npm run measure` and `npm run research:injection`. It is licensed under the AGPL-3.0 (with a commercial licence on request) and self-funded by its maker; there is no external funding. Grants and monetisation are options for later, and will keep the project open.
+**English summary.** INNLI is an open research project on how AI agents can find and book small independent accommodations honestly, safely and efficiently, without an intermediary owning the data or the customer. It has six questions: efficiency, prompt-injection safety, consent, matchmaking through stay wishes, trust signals and discoverability. The first results are reproducible with `npm run measure` and `npm run research:injection`. It is licensed under the AGPL-3.0 and self-funded by its maker; there is no external funding. Grants are an option for later. INNLI itself is free and stays free.

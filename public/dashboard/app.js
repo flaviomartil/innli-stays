@@ -88,19 +88,19 @@ async function login(key) {
   loadAnalytics();
   loadStats().catch(() => {});
   loadHost();
-  await Promise.all([loadLicense().catch(() => {}), loadRequests().catch(() => {}), loadInsights().catch(() => {}), loadWishes().catch(() => {})]);
+  await Promise.all([loadGuideStatus().catch(() => {}), loadRequests().catch(() => {}), loadInsights().catch(() => {}), loadWishes().catch(() => {})]);
   renderChecklist();
 }
 
-/** Staff see only what they may use: reception the daily work, a manager everything but keys and licence. */
+/** Staff see only what they may use: reception the daily work, a manager everything but keys and backups. */
 function applyRole(me) {
   const reception = me.role === 'reception';
   const staff = me.role !== 'owner';
   for (const tab of ['passport', 'units', 'booking', 'audit']) $(`#tabs button[data-tab="${tab}"]`).hidden = reception;
   $$('[data-owner-only]').forEach((el) => (el.hidden = staff));
   $$('[data-manage]').forEach((el) => (el.hidden = reception));
-  $('#license-card').hidden = reception;
-  $('#license-form').classList.toggle('staff-hidden', staff);
+  $('#guide-card').hidden = reception;
+  $('#guide-register').classList.toggle('staff-hidden', staff);
   $('#backup').hidden = staff;
   $('#published').closest('label').hidden = reception;
   $('#who').hidden = !staff;
@@ -1572,14 +1572,12 @@ function renderChecklist() {
   const p = state.property;
   if (!p) return;
   if (state.me && state.me.role !== 'owner') { $('#checklist').hidden = true; return; }
-  const lic = state.license?.state;
   const steps = [
     [p.units.length > 0, 'Kamers toevoegen', 'units'],
     [p.booking.connector.kind !== 'none', 'Beschikbaarheid regelen: kamerkalender, agenda\'s of boekingssysteem', 'booking'],
     [state.completeness.score >= 80, T('Beslissende gegevens bevestigen (nu {0}%, doel 80%)', state.completeness.score), 'passport'],
     [Boolean(p.contactEmail), 'E-mailadres voor aanvragen invullen', 'booking'],
     [p.published, 'Zichtbaar maken voor agents (schakelaar rechtsboven)', null],
-    [lic === 'licensed' || lic === 'unconfigured', 'Licentie activeren voor de INNLI-gids', null],
   ];
   const todo = steps.filter(([done]) => !done).length;
   $('#checklist').hidden = todo === 0;
@@ -1602,16 +1600,10 @@ $('#backup').addEventListener('click', guard(async () => {
   toast(T('Back-up gedownload. Bewaar hem op een veilige plek.'));
 }));
 
-// ------------------------------------------------------------------ Licence & guide
+// ------------------------------------------------------------------ INNLI guide
 
-const LICENSE_CHIP = { licensed: 'confirmed', unconfigured: 'unknown', none: 'unconfirmed', updates_expired: 'warn', invalid: 'fail' };
-
-function renderLicense(l) {
-  state.license = l;
-  renderChecklist();
-  $('#license-state').textContent = l.title;
-  $('#license-state').className = `chip ${LICENSE_CHIP[l.state] || 'unknown'}`;
-  $('#license-detail').textContent = T('{0} Versie {1}.', l.detail, l.version);
+function renderGuideStatus(l) {
+  $('#guide-version').textContent = T('Versie {0}. Alles in INNLI is gratis.', l.version);
   const g = l.guide || {};
   let text;
   if (!g.configured) text = T('Geen INNLI-gids ingesteld: agents vinden je alleen als ze rechtstreeks met deze installatie verbonden zijn.');
@@ -1620,25 +1612,15 @@ function renderLicense(l) {
   else text = T('Gids: nog niet aangemeld.');
   $('#guide-status').textContent = text;
   $('#guide-register').hidden = !g.configured;
-  $('#license-form').hidden = l.state === 'unconfigured';
 }
 
-async function loadLicense() {
-  renderLicense(await api('/license'));
+async function loadGuideStatus() {
+  renderGuideStatus(await api('/guide'));
 }
-
-$('#license-form').addEventListener('submit', guard(async (e) => {
-  e.preventDefault();
-  const key = $('#license-key').value.trim();
-  if (!key) throw new Error(T('Plak eerst je licentiesleutel'));
-  renderLicense(await api('/license', { method: 'PUT', body: { license: key } }));
-  $('#license-key').value = '';
-  toast(T('Licentie geactiveerd'));
-}));
 
 $('#guide-register').addEventListener('click', guard(async () => {
   const r = await api('/guide/register', { method: 'POST', body: {} });
-  renderLicense(r);
+  renderGuideStatus(r);
   toast(r.message, !r.ok);
 }));
 

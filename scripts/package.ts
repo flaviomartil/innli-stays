@@ -34,7 +34,7 @@ const stage = join(dist, name);
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(stage, { recursive: true });
 
-// What a user downloads. Developer material (licence tool, tests, bench) stays out.
+// What a user downloads. Developer material (tests, bench) stays out.
 for (const entry of ['src', 'public', 'wordpress-plugin', 'agent-kit', 'docs', 'LICENSE', 'README.md', 'README.nl.md', 'CHANGELOG.md', 'Dockerfile', 'docker-compose.yml', 'package-lock.json']) {
   cpSync(join(root, entry), join(stage, entry), { recursive: true });
 }
@@ -43,7 +43,7 @@ writeFileSync(join(stage, 'INSTALLEREN.md'), readFileSync(join(root, 'docs/nl/in
 if (existsSync(join(root, 'docs/install.md'))) {
   writeFileSync(join(stage, 'INSTALL.md'), readFileSync(join(root, 'docs/install.md'), 'utf8').replace(/\]\((?!https?:|#|\/)([^)]+)\)/g, '](docs/$1)'));
 }
-const { licentie: _l, gids: _g, bench: _b, pakket: _p, ...scripts } = pkg.scripts;
+const { gids: _g, bench: _b, pakket: _p, ...scripts } = pkg.scripts;
 writeFileSync(join(stage, 'package.json'), `${JSON.stringify({ ...pkg, scripts }, null, 2)}\n`);
 
 // Production dependencies only, exactly as locked; pure JavaScript, so the zip runs on Windows, Mac, Linux and ARM.

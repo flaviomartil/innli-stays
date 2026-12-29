@@ -190,8 +190,8 @@ describe('international installation', () => {
     assert.ok(ins.mostAskedFor.every((x: Json) => !/Hond mee|Ontbijt/.test(x.label)));
     const prop = (await (await fetch(`${server.url}/api/owner/property`, { headers: { authorization: `Bearer ${key}`, 'x-innli-lang': 'en' } })).json()) as Json;
     assert.ok(prop.completeness.unknownCritical.some((x: string) => /door width/.test(x)));
-    const lic = (await (await fetch(`${server.url}/api/owner/license`, { headers: { authorization: `Bearer ${key}`, 'x-innli-lang': 'en' } })).json()) as Json;
-    assert.doesNotMatch(lic.title, /versie|Proef/i);
+    const status = (await (await fetch(`${server.url}/api/owner/guide`, { headers: { authorization: `Bearer ${key}`, 'x-innli-lang': 'en' } })).json()) as Json;
+    assert.equal(status.guide.configured, false);
   });
 
   it('lists verified reviews and published FAQ in the sample data', async () => {
