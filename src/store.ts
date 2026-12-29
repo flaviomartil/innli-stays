@@ -1,6 +1,6 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import type { AgentClient, AnalyticsEvent, BookingLink, BookingRequest, HostQuestion, Property, Quote, StaffMember, StayWish, WaitlistEntry, WishOffer } from './domain/types.ts';
+import type { AgentClient, AnalyticsEvent, BookingLink, BookingRequest, HostAssistant, HostQuestion, Property, Quote, StaffMember, StayWish, WaitlistEntry, WishOffer } from './domain/types.ts';
 import type { CheckoutSessionRecord } from './acp/types.ts';
 import { isCamperRental, rentalReadiness } from './domain/rental.ts';
 import type { BookingSessionRecord } from './ucp/types.ts';
@@ -48,6 +48,8 @@ export interface DemandDay {
   asked: Record<string, number>;
   unknown: Record<string, number>;
   failed: Record<string, number>;
+  /** Per night guests asked for: how many searches, so the owner sees which dates are wanted. */
+  nights?: Record<string, number>;
 }
 const FLUSH_DELAY_MS = 50;
 
@@ -330,6 +332,13 @@ export class Store {
     for (const property of this.snapshot.properties) {
       const staff = property.staff?.find((m) => m.keyHash === hash);
       if (staff) return { property, staff };
+    }
+    return undefined;
+  }
+  findAssistantByKeyHash(hash: string): { property: Property; assistant: HostAssistant } | undefined {
+    for (const property of this.snapshot.properties) {
+      const assistant = property.assistants?.find((a) => a.keyHash === hash);
+      if (assistant) return { property, assistant };
     }
     return undefined;
   }
@@ -695,7 +704,7 @@ export class Store {
   }
 
   // Demand (search insights)
-  recordDemand(propertyId: string, c: { requirements: string[]; outcome: string; failed: string[]; unknown: string[] }, now = new Date()): void {
+  recordDemand(propertyId: string, c: { requirements: string[]; outcome: string; failed: string[]; unknown: string[]; nights?: string[] }, now = new Date()): void {
     const day = now.toISOString().slice(0, 10);
     const id = `${propertyId}:${day}`;
     const d = this.demand.get(id) ?? { id, propertyId, day, searches: 0, outcomes: {}, asked: {}, unknown: {}, failed: {} };
@@ -704,6 +713,7 @@ export class Store {
     for (const r of c.requirements) d.asked[r] = (d.asked[r] ?? 0) + 1;
     for (const r of c.unknown) d.unknown[r] = (d.unknown[r] ?? 0) + 1;
     for (const r of c.failed) d.failed[r] = (d.failed[r] ?? 0) + 1;
+    for (const n of (c.nights ?? []).slice(0, 31)) (d.nights ??= {})[n] = (d.nights[n] ?? 0) + 1;
     this.demand.upsert(d);
     this.persist();
   }

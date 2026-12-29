@@ -6,6 +6,7 @@ Everything an agent platform or developer needs to connect an agent to INNLI. Th
 |---|---|
 | MCP endpoint (all tools) | `https://<installation or guide>/mcp` |
 | MCP endpoint, core profile (8 tools, brief answers) | `https://<…>/mcp?profile=core` |
+| MCP endpoint for the owner's own agent (needs a key) | `https://<installation>/host/mcp` |
 | REST + OpenAPI 3.1 (e.g. GPT Actions) | `https://<installation>/api/agent/v1/openapi.json` |
 | Agent card (A2A-style, for discovery) | `/.well-known/agent-card.json` |
 | MCP server card | `/.well-known/mcp.json` |
@@ -24,6 +25,18 @@ Everything an agent platform or developer needs to connect an agent to INNLI. Th
 export INNLI_URL=https://your-innli.example   # or the INNLI guide
 claude --plugin-dir ./agent-kit/claude-plugin
 ```
+
+## Plugin for owners
+
+`host-plugin/` connects the **owner's** agent to `/host/mcp`, with a `run-my-stay` skill for the daily round. Make a key in the dashboard under *Booking & details → AI assistants*.
+
+```bash
+export INNLI_URL=https://your-innli.example
+export INNLI_HOST_KEY=innli_ast_…
+claude --plugin-dir ./agent-kit/host-plugin
+```
+
+Any other agent can use the same connection: MCP at `/host/mcp`, REST with OpenAPI at `/api/host/v1/openapi.json`. See [docs/host-agents.md](../docs/host-agents.md).
 
 ## MCP registry
 

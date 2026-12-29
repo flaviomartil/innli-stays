@@ -63,7 +63,7 @@ export function explicitLang(req: Request): Lang | undefined {
 export function pickLang(req: Request): Lang {
   const explicit = explicitLang(req);
   if (explicit) return explicit;
-  if (req.path === '/mcp' || req.path.startsWith('/api/agent/')) return agentLang();
+  if (req.path === '/mcp' || req.path === '/host/mcp' || req.path.startsWith('/api/agent/') || req.path.startsWith('/api/host/')) return agentLang();
   if (req.path.startsWith('/api/')) return defaultLang();
   return fromAcceptLanguage(req.headers['accept-language']) ?? defaultLang();
 }

@@ -12,6 +12,11 @@ export function bookingsToken(property: Property): string {
   return createHmac('sha256', property.webhookSecret).update('bookings').digest('base64url').slice(0, 32);
 }
 
+/** Unguessable token for the cleaning calendar, which has no guest names. */
+export function turnoversToken(property: Property): string {
+  return createHmac('sha256', property.webhookSecret).update('turnovers').digest('base64url').slice(0, 32);
+}
+
 /**
  * iCal feed of the nights the owner closed in INNLI, so Airbnb, Booking.com or
  * a channel manager can import them. Imported feeds are deliberately not

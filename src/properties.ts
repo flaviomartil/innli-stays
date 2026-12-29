@@ -154,6 +154,9 @@ export const unitSchema = z.object({
       weekendSupplement: z.number().min(0).max(1_000).optional(),
       checkinDays: weekdays.optional(),
       singleNightSupplement: z.number().min(0).max(1_000).optional(),
+      dates: z.record(z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.object({ ratePerNight: z.number().min(0).max(10_000).optional(), minNights: z.number().int().min(1).max(30).optional() })).optional(),
+      floor: z.number().min(0).max(10_000).optional(),
+      ceiling: z.number().min(0).max(10_000).optional(),
       discounts: z
         .object({
           longStay: z.array(z.object({ minNights: z.number().int().min(2).max(60), percent: z.number().min(0).max(90) })).max(5).optional(),
@@ -234,7 +237,7 @@ export function createUnit(input: z.infer<typeof unitSchema>, id?: string): Unit
 
 /** Owner-facing view: never expose key hashes; the webhook secret is shown so it can be put in the plugin. */
 export function ownerView(property: Property) {
-  const { ownerKeyHash: _omit, staff, ...rest } = property;
+  const { ownerKeyHash: _omit, staff, assistants: _assistants, hostChanges: _changes, ...rest } = property;
   return { ...rest, staff: staff?.map(({ keyHash: _k, ...member }) => member), agentTextWarnings: agentTextWarnings(property) };
 }
 

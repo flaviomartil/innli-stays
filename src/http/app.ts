@@ -52,6 +52,8 @@ import { ACP_BASE_PATH, ACP_VERSIONS, AcpCheckout, AcpError, acpDiscovery } from
 import type { PaymentHandler } from '../payments/handlers.ts';
 import { createUcpMcpServer } from '../ucp/mcp.ts';
 import { UCP_BASE_PATH, UCP_MCP_PATH, UcpLodging, UcpOutcome, UcpProtocolError, ucpProfile, UCP_VERSION } from '../ucp/lodging.ts';
+import { HostChanges } from '../host/changes.ts';
+import { addAssistant, hostAgentRouter, hostOwnerRouter } from '../host/routes.ts';
 import { oauthRouter, wwwAuthenticate } from './oauth.ts';
 import { captionProblem, contentTypeOf, MAX_PHOTO_BYTES, MEDIA_FILE, MediaError, savePhoto } from './media.ts';
 
@@ -173,6 +175,8 @@ export function createApp(opts: AppOptions) {
   requests.listeners.push((p, type, r) => acp.onBookingEvent(p, type, r));
   app.locals.acp = acp;
   const acpIdempotent = idempotency({ acp: true });
+  const hostDeps = { store, catalog, requests, questions, reviews, wishes, publicUrl: opts.publicUrl };
+  const hostChanges = new HostChanges(hostDeps);
   const setupLimit = rateLimiter(10);
 
   const mcpLimit = rateWindow(120);
@@ -271,7 +275,23 @@ export function createApp(opts: AppOptions) {
   };
 
   // OAuth 2.1 for agent platforms (ChatGPT, Claude and others connecting over MCP).
-  app.use(oauthRouter(store, { publicUrl: opts.publicUrl, ownerApproval: Boolean(opts.requireAgentKey), isOwnerKey: (k) => Boolean(store.findPropertyByOwnerKeyHash(hashKey(k))) }));
+  app.use(oauthRouter(store, {
+    publicUrl: opts.publicUrl,
+    ownerApproval: Boolean(opts.requireAgentKey),
+    isOwnerKey: (k) => Boolean(store.findPropertyByOwnerKeyHash(hashKey(k))),
+    propertyOfOwnerKey: (k) => store.findPropertyByOwnerKeyHash(hashKey(k))?.id,
+    issueAssistantKey: (propertyId, input) => {
+      const p = store.getProperty(propertyId);
+      try {
+        return p && addAssistant(store, p, input).key;
+      } catch {
+        return undefined; // too many assistants already
+      }
+    },
+  }));
+
+  // ---------------------------------------------------------------- The owner's own agents
+  app.use(hostAgentRouter(hostDeps, hostChanges));
 
   // ---------------------------------------------------------------- Agents (MCP)
   app.post('/mcp', async (req, res) => {
@@ -629,6 +649,7 @@ export function createApp(opts: AppOptions) {
   // ---------------------------------------------------------------- Owner dashboard API
   const ownerApi = express.Router();
   ownerApi.use(requireOwner(store));
+  ownerApi.use(hostOwnerRouter(hostDeps, hostChanges));
 
   ownerApi.get('/property', (req, res) => {
     const p = owner(req);
@@ -767,7 +788,10 @@ export function createApp(opts: AppOptions) {
       res.status(404).json({ error: t('own.unitNotFound') });
       return;
     }
-    Object.assign(unit, unitSchema.partial().parse(req.body));
+    const input = unitSchema.partial().parse(req.body);
+    // Prices for single dates have their own place to edit: saving the rate table must not wipe them.
+    if (input.rates && !input.rates.dates && unit.rates?.dates) input.rates.dates = unit.rates.dates;
+    Object.assign(unit, input);
     store.saveProperty(p);
     res.json(unit);
   });
@@ -820,7 +844,8 @@ export function createApp(opts: AppOptions) {
   });
   ownerApi.get('/stats', (req, res) => {
     const months = Math.min(24, Math.max(1, Number(req.query.months) || 12));
-    res.json(monthlyStats(store, owner(req), months));
+    const ahead = Math.min(12, Math.max(0, Number(req.query.ahead) || 0));
+    res.json(monthlyStats(store, owner(req), months, { ahead }));
   });
 
   ownerApi.put('/units/:unitId/closed', (req, res) => {
@@ -1075,7 +1100,7 @@ export function createApp(opts: AppOptions) {
   /** Everything of this accommodation in one file, for the owner's own backup. */
   ownerApi.get('/backup', (req, res) => {
     const p = owner(req);
-    const { ownerKeyHash: _omit, ...property } = p;
+    const { ownerKeyHash: _omit, assistants: _assistants, hostChanges: _changes, ...property } = p;
     const day = new Date().toISOString().slice(0, 10);
     res
       .set('content-disposition', `attachment; filename="innli-${p.slug}-${day}.json"`)
@@ -1108,10 +1133,11 @@ export function createApp(opts: AppOptions) {
       res.status(409).json({ error: `This backup is of another accommodation (${backup.property.name}).` });
       return;
     }
-    // Everything from the file, but the owner key stays the one in use now.
-    const ownerKeyHash = p.ownerKeyHash;
+    // Everything from the file, but the owner key stays the one in use now, and so do the assistants:
+    // an old backup must not bring back a key that was withdrawn.
+    const { ownerKeyHash, assistants, hostChanges: madeChanges } = p;
     for (const k of Object.keys(p)) delete (p as unknown as Record<string, unknown>)[k];
-    Object.assign(p, backup.property, { id: backup.property.id, ownerKeyHash });
+    Object.assign(p, backup.property, { id: backup.property.id, ownerKeyHash, assistants, hostChanges: madeChanges });
     store.saveProperty(p);
     const own = <T extends { propertyId: string }>(xs: T[]) => xs.filter((x) => x.propertyId === p.id);
     for (const r of own(backup.requests)) store.saveRequest(r as unknown as BookingRequest);

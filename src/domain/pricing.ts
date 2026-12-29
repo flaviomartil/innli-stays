@@ -1,6 +1,6 @@
 import { currentLang, money as fmt, t } from '../i18n/index.ts';
 import { readFact } from './facts.ts';
-import { bestDiscount, checkinDaysFor, nightPrices, seasonMinNights } from './rates.ts';
+import { bestDiscount, checkinDaysFor, minStay, nightPrices } from './rates.ts';
 import type { AvailabilityResult, BookingMode, Guests, Property, Quote, QuoteLine, Unit } from './types.ts';
 
 /** A choice in the quote input that the property does not offer (rate plan, extra, discount code). */
@@ -75,9 +75,11 @@ export function buildQuote(input: QuoteInput): Quote {
   let basis = t('price.liveBasis');
   if (ownerRates) {
     const seasons = [...new Set(ownerRates.map((r) => r.season).filter(Boolean))];
-    const weekendNights = ownerRates.filter((r) => r.weekend).length;
-    const parts = [seasons.length ? t('price.season', { names: seasons.join(', ') }) : t('price.baseRate', { amount: money(unit.baseRatePerNight) })];
+    const weekendNights = ownerRates.filter((r) => r.weekend && !r.dated).length;
+    const dated = ownerRates.filter((r) => r.dated).length;
+    const parts = [dated === n ? t('price.dated') : seasons.length ? t('price.season', { names: seasons.join(', ') }) : t('price.baseRate', { amount: money(unit.baseRatePerNight) })];
     if (weekendNights && unit.rates?.weekendSupplement) parts.push(t('price.weekend', { amount: money(unit.rates.weekendSupplement), n: weekendNights }));
+    if (dated && dated < n) parts.push(t('price.datedNights', { n: dated }));
     basis = t('price.ownerRates', { parts: parts.join(', ') });
   }
   lines.push({ kind: 'accommodation', label: rooms > 1 ? t('price.roomsNights', { rooms, unit: unit.name, n }) : t('price.unitNights', { unit: unit.name, n }), amount: round2(accommodation), basis });
@@ -199,14 +201,9 @@ export function buildQuote(input: QuoteInput): Quote {
     issues.push('checkin_day');
   }
 
-  const minNights = numberFact(property, 'policy.minNights');
-  if (minNights !== null && n < minNights) {
-    warnings.push(t('price.minNights', { n: minNights }));
-    issues.push('min_nights');
-  }
-  const seasonMin = seasonMinNights(unit, nights);
-  if (seasonMin && n < seasonMin.minNights && (minNights === null || seasonMin.minNights > minNights)) {
-    warnings.push(t('price.seasonMinNights', { season: seasonMin.season, n: seasonMin.minNights }));
+  const min = minStay(unit, nights, numberFact(property, 'policy.minNights'));
+  if (min && n < min.minNights) {
+    warnings.push(min.season ? t('price.seasonMinNights', { season: min.season, n: min.minNights }) : t('price.minNights', { n: min.minNights }));
     issues.push('min_nights');
   }
   if (persons > unit.maxGuests * rooms) {

@@ -117,6 +117,8 @@ export function mcpServerCard(publicUrl: string, opts: DiscoveryOptions = {}) {
     ucp: opts.guide ? undefined : { profile: `${url}/.well-known/ucp`, endpoint: `${url}/ucp/v1`, mcp: `${url}/ucp/mcp`, capability: 'dev.ucp.lodging.booking (draft)' },
     acp: opts.guide ? undefined : { discovery: `${url}/.well-known/acp.json`, endpoint: `${url}/acp`, items: 'a quoteId, or property:unit:checkin:checkout:adults' },
     idempotency: opts.guide ? undefined : 'Idempotency-Key header on REST and UCP calls: a retry gets the first answer (24 h)',
+    // For the agents of the owner, not of guests.
+    host: opts.guide ? undefined : { mcp: `${url}/host/mcp`, openapi: `${url}/api/host/v1/openapi.json`, oauth: `${url}/.well-known/oauth-protected-resource/host/mcp`, note: 'Run this accommodation: needs an assistant key or OAuth approval from the owner.' },
     signing: opts.guide ? { note: 'Each installation signs its own records; see its /.well-known/innli.json.' } : { alg: 'Ed25519', key: `${url}/.well-known/innli.json`, signs: ['booking records', 'status callbacks', 'stay passports'] },
     tools: (Object.keys(TOOLS) as ToolName[]).map((name) => ({ name, title: TOOLS[name].title, readOnly: Boolean((TOOLS[name].annotations as { readOnlyHint?: boolean }).readOnlyHint), core: CORE_TOOLS.includes(name) })),
   };
@@ -140,6 +142,7 @@ export function llmsTxt(stays: StayLink[], publicUrl: string, opts: DiscoveryOpt
           `- ACP checkout sessions: discovery ${url}/.well-known/acp.json, endpoint ${url}/acp. An item id is a quoteId, or property:unit:checkin:checkout:adults.`,
           `- OAuth 2.1: ${url}/.well-known/oauth-protected-resource`,
           '- Identity without an account: sign requests with Web Bot Auth (RFC 9421, Ed25519, tag "web-bot-auth"). Verified agents get their own rate limit and may hold more open requests.',
+          `- Do you work for the owner instead of a guest? Use ${url}/host/mcp (or ${url}/api/host/v1/openapi.json) with an assistant key from the owner.`,
           '- Retries: send an Idempotency-Key header on REST and UCP calls; the retry gets the first answer.',
         ]),
     `- Agent card: ${url}/.well-known/agent-card.json · MCP server card: ${url}/.well-known/mcp.json`,
