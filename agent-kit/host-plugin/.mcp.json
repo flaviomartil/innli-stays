@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "innli-host": {
+      "type": "http",
+      "url": "${INNLI_URL:-http://localhost:3000}/host/mcp",
+      "headers": { "Authorization": "Bearer ${INNLI_HOST_KEY}" }
+    }
+  }
+}

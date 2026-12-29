@@ -2,6 +2,26 @@
 
 Nederlands: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
+## Unreleased
+
+### The owner's own AI agent
+- A second connection, for the agent of the **owner**: MCP at `/host/mcp`, REST with OpenAPI at `/api/host/v1`, and OAuth 2.1 for apps that ask for access themselves. 21 tools for the daily overview, requests, questions, reviews, stay wishes, the room calendar, prices, the passport and cleaning.
+- **A key per assistant**, made under *Booking & details → AI assistants*, with a level: only look, propose, or carry out after a yes in the conversation. Keys are stored as hashes and can be withdrawn.
+- **Two steps, checked on the server.** A change is prepared with its exact effect and expires after 48 hours. A price far from the normal one, a high discount or a text that contains something suspicious always goes to the owner, whatever the level.
+- Changes to prices and nights can be **put back**. The dashboard shows what every assistant did.
+- An assistant never gets guests' e-mail addresses or phone numbers, and never confirms a fact.
+- A Claude plugin for owners in `agent-kit/host-plugin`. Details: [docs/host-agents.md](docs/host-agents.md).
+
+### Prices and planning
+- **Price and minimum stay for single dates**, ahead of season and weekend supplement.
+- **Price advice** for the next 90 days with the reason for each suggestion: a gap shorter than the minimum stay, nights close by that are still free, busy periods, and dates agents search for a lot. Within a lowest and highest price per room. Nothing changes until the owner applies it.
+- **Cleaning list and calendar** (iCal), same-day arrivals first, without guest names.
+- *Occupancy and revenue* also shows the three months to come.
+
+### Fixed
+- A `;` in a guest or room name was not escaped in the booking calendar (iCal), which some calendar apps read as the end of the field.
+- A test of the monthly figures failed in the last days of a month.
+
 ## 2.2.0 - 2026-11-11
 
 ### Camper rental

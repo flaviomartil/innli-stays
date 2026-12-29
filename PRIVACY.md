@@ -41,6 +41,8 @@ Stay wishes are anonymous: hosts see dates, party, wishes and budget, never who 
 
 - **The owner and staff** of the property, through the dashboard and by e-mail.
 - **The owner's own systems**, when the owner connected them: a booking system, a webhook, an e-mail server.
+- **The owner's AI assistant**, when the owner connected one: names of guests, dates, prices and the messages, questions and reviews guests wrote. Not their e-mail address or phone number. The company behind that assistant processes this for the owner, so the owner needs to look at its terms and name it in the privacy notice.
+- **Whoever has the cleaning calendar link**: rooms and dates, without names.
 - **A payment provider**, when the owner set one up: the amount and a payment token, not the guest's details beyond what the provider needs.
 - **Agents** receive what they sent themselves and the status of that request.
 - **A guide**, when the owner registered with one, forwards agents' calls to the installation. It does not store guests' details.

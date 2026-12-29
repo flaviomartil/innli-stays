@@ -49,6 +49,18 @@ Vindbaar zijn, door een agent begrepen worden en daadwerkelijk geboekt kunnen wo
 | **INNLI-gids** (`src/directory`) | Eén MCP-adres voor agentpartners. Zelf-gehoste installaties melden zich gratis aan (de gids controleert dat ze echt op hun adres draaien); vragen worden live doorgestuurd. De gids bewaart geen prijzen, agenda's of gastgegevens. |
 | **Demo-boekingssysteem** (`src/demo`) | Een nep-boekingssysteem dat het live-contract implementeert, iCal-feeds en demo-websites serveert, en boekingen terugmeldt. Drie fictieve accommodaties tonen bevestigde, onbevestigde en onbekende gegevens. |
 
+## Je eigen AI-agent als assistent
+
+Naast de agents van gasten kun je **een eigen agent** koppelen, van elke soort: Claude, ChatGPT of een andere die MCP of REST spreekt. Hij geeft het dagoverzicht, bereidt antwoorden op aanvragen, vragen en beoordelingen voor, opent en sluit nachten en stelt prijzen voor.
+
+- **Een eigen sleutel per assistent**, met drie niveaus: alleen kijken, voorstellen (jij keurt goed in het dashboard) of uitvoeren na jouw ja in het gesprek. Intrekken kan altijd.
+- **De server bewaakt de goedkeuring**, niet de agent. Opvallende wijzigingen gaan altijd langs jou, en prijzen en nachten zijn terug te zetten.
+- **E-mailadressen en telefoonnummers van gasten krijgt hij niet.**
+- **Prijsadvies met de reden erbij**, binnen je eigen laagste en hoogste prijs.
+- **Een schoonmaakagenda** (iCal) zonder gastnamen.
+
+Uitleg: [docs/nl/eigen-assistent.md](docs/nl/eigen-assistent.md).
+
 ## Snel starten
 
 Vereist Node.js ≥ 22.18 (TypeScript draait direct, zonder buildstap).
@@ -141,7 +153,7 @@ curl -X POST localhost:3000/api/admin/agents -H "authorization: Bearer $INNLI_AD
 1. **Onbekend blijft onbekend.** Agents krijgen per accommodatie een expliciete lijst `unknown`. Een onbevestigd "nee" telt niet als betrouwbaar nee; een onbevestigd "ja" heet `unverified`.
 2. **Alleen de eigenaar bevestigt.** Import en koppelingen leveren suggesties; die overschrijven nooit een bevestigd gegeven.
 3. **Geen boekingsbelofte op verouderde gegevens.** Een directe boekingslink alleen bij live gecontroleerde beschikbaarheid; iCal levert een aanvraag op.
-4. **Niets wordt via INNLI geboekt zonder de eigenaar.** `prepare_booking` geeft `status: "not_booked"`; de gast rondt af bij de accommodatie, of stuurt een aanvraag die de eigenaar accepteert. Gastgegevens staan alleen op de eigen installatie van de B&B en worden na de bewaartermijn gewist; agents en de gids krijgen ze nooit.
+4. **Niets wordt via INNLI geboekt zonder de eigenaar.** `prepare_booking` geeft `status: "not_booked"`; de gast rondt af bij de accommodatie, of stuurt een aanvraag die de eigenaar accepteert. Gastgegevens staan alleen op de eigen installatie van de B&B en worden na de bewaartermijn gewist; de agent van een andere gast en de gids krijgen ze nooit. Een assistent die de eigenaar zelf koppelt, ziet wel namen en berichten, geen contactgegevens.
 5. **Meten wat echt is.** Crawlerbezoeken ≠ gasten; agentaanvragen ≠ doorkliks ≠ bevestigde boekingen.
 6. **Geen rankingbeloftes.** De vindbaarheidscheck gaat over technische toegankelijkheid en kwaliteit van gegevens.
 
@@ -158,6 +170,7 @@ curl -X POST localhost:3000/api/admin/agents -H "authorization: Bearer $INNLI_AD
 - [`agent-kit/`](agent-kit/README.md) — Claude-plugin, MCP-register (`server.json`) en wat agents in 2.0 krijgen
 - [`docs/agent-features.md`](docs/nl/agent-features.md) — 300 agentfuncties en hun status
 - [`docs/prestaties.md`](docs/nl/prestaties.md) — benchmarks vóór en na 0.6
+- [`docs/eigen-assistent.md`](docs/nl/eigen-assistent.md) — je eigen AI-agent als assistent: koppelen, niveaus, prijsadvies
 - [`docs/hosting.md`](docs/nl/hosting.md) — lokaal of online draaien, kosten, tunnel, agenda's koppelen
 - [`docs/agent-integration.md`](docs/nl/agent-integration.md) — voor bouwers van reisagents
 - [`docs/connector-contract.md`](docs/nl/connector-contract.md) — live-koppeling voor boekingssystemen, boekingslinks en terugmelding

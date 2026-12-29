@@ -31,6 +31,7 @@ One Node.js process per installation: business rules in the middle, several prot
 |---|---|---|
 | Business rules | `src/domain` | What a fact is, how a price is built, who may rent a camper. No HTTP, no files, no protocol |
 | Services | `src/catalog.ts`, `src/requests`, `src/agent`, `src/booking`, `src/analytics`, `src/readiness` | What an owner or an agent can do, in terms of the business rules |
+| The owner's agent | `src/host` | Changes that wait for the owner, price advice, cleaning list, and the MCP and REST connection for the owner's assistants |
 | Ways in | `src/mcp`, `src/http`, `src/ucp`, `src/acp`, `src/web`, `src/directory` | One protocol each. An adapter translates and calls a service; it holds no rules of its own |
 | Out | `src/store.ts`, `src/connectors`, `src/payments`, `src/security` | Files, other systems, keys |
 | Start-up | `src/main.ts`, `src/config.ts`, `src/cli.ts` | Reads the environment and wires the parts together |
@@ -61,6 +62,7 @@ One Node.js process per installation: business rules in the middle, several prot
 | Agent → installation | Tool calls | Optional agent keys, signed requests (Web Bot Auth), rate limits, hold limits, input validation with zod |
 | Installation → agent | Facts, prices, host text | Status on every fact, text guard, reply guard |
 | Owner → installation | Dashboard API | Owner and staff keys with roles; set-up code on first use |
+| Owner's assistant → installation | Reading, and prepared changes | A key per assistant with a level, two-step changes checked on the server, bounds on prices, no contact details, text guard on guests' text |
 | Installation → booking system | Availability, prices | Outbound requests through a guarded fetch (no private addresses), time budgets |
 | Installation → payment provider | Authorise, capture, release | A token from the agent platform; card numbers never reach INNLI |
 | Guide → installation | Relayed tool calls | Signed by the guide, accepted only from the configured guide address |

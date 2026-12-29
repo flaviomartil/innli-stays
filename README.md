@@ -56,6 +56,22 @@ Being found, being understood by an agent and actually getting booked are three 
 | **Answer assistant** | Answers guest questions straight away in four languages, only from the owner's confirmed details and FAQ; no language model, nothing made up. What is unknown goes to the owner, with a draft of what is already known. Also as *Ask us* on the stay page. |
 | **Guide (and optional keys)** | The INNLI guide lists every installation for free, after checking it really runs at its address. Anyone running their own guide with `GIDS_LICENTIE_VEREIST=1` can issue offline-verifiable Ed25519 keys, for example for a closed network of stays. |
 
+## Your own AI agent as an assistant
+
+Guests' agents are one side. The owner can connect **an agent of their own** too, of any kind: Claude, ChatGPT or anything else that speaks MCP or REST. It gives the daily overview, prepares answers to requests, questions and reviews, opens and closes nights, and proposes prices.
+
+- **Its own key per assistant**, with one of three levels: only look, propose (the owner approves in the dashboard), or carry out after a yes in the conversation. Withdraw it at any time.
+- **The server guards the approval**, not the agent: a change is prepared first, with its exact effect, and unusual ones always go to the owner. Prices and nights can be put back.
+- **Guests' e-mail addresses and phone numbers are not shared** with it, and text from guests is cleaned of hidden instructions.
+- **Price advice that says why**: gaps, nights that stay empty, busy periods and what agents search for, within your own lowest and highest price.
+- **A cleaning calendar** (iCal) without guest names.
+
+```bash
+claude mcp add --transport http innli-host https://<your address>/host/mcp --header "Authorization: Bearer innli_ast_…"
+```
+
+Details: [docs/host-agents.md](docs/host-agents.md).
+
 ## Agent tools
 
 - **Search and compare:**
@@ -155,6 +171,7 @@ npm run pakket -- --concept  # download package (zip) in dist/
 - [docs/owner-guide.md](docs/owner-guide.md): guide for the B&B owner
 - [docs/hotels.md](docs/hotels.md): for hotels: room types, rate plans, answer assistant, staff, webhooks to your PMS
 - [docs/hosting.md](docs/hosting.md): running locally or online, costs, tunnel, connecting calendars
+- [docs/host-agents.md](docs/host-agents.md): the owner's own AI agent: connecting, levels, tools, price advice
 - [docs/agent-integration.md](docs/agent-integration.md): for builders of travel agents
 - [docs/campers.md](docs/campers.md): camper rental: driver rules, kilometres, deposit and insurance
 - [docs/reply-guard.md](docs/reply-guard.md): `check_reply`, the guard against saying more than the stay said, and grading a conversation

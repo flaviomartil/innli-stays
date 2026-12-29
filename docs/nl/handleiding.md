@@ -54,6 +54,11 @@ Per kamer: een basisprijs, en onder *Tarieven* optioneel:
 - **Weekendtoeslag** voor vrijdag- en zaterdagnacht.
 - **Kortingen**: lang verblijf (bijv. 10% vanaf 7 nachten), last minute (binnen een aantal dagen) en vroegboeken (minimaal zoveel dagen vooruit). De hoogste korting die geldt wordt gebruikt; kortingen stapelen niet. De gast ziet de korting als aparte regel in de prijs. Kortingen werken alleen op je eigen tarieven. Een live boekingssysteem rekent zelf.
 
+- **Prijs voor losse data**: een prijs of minimum aantal nachten voor bepaalde nachten, bijvoorbeeld bij een evenement of een gat tussen twee boekingen. Gaat voor op seizoen en weekend.
+- **Laagste en hoogste prijs**: het prijsadvies en AI-assistenten blijven hierbinnen.
+
+*Overzicht → Prijsadvies* doet voorstellen voor de komende 90 dagen en zegt waarom. Er verandert pas iets als je op *Toepassen* drukt. Hoe het werkt: [eigen-assistent.md](eigen-assistent.md#prijsadvies).
+
 Vul in het paspoort ook **schoonmaakkosten** en **toeristenbelasting** in (0 als het niet geldt). Anders zien gasten "nog niet alle kosten bekend".
 
 **Tariefplannen** (Boeking & gegevens): naast je standaardprijs, bijvoorbeeld een goedkoper niet-restitueerbaar tarief of een tarief inclusief ontbijt. Agents laten de gast kiezen.
@@ -141,6 +146,14 @@ Alleen gasten met een geaccepteerde boeking kunnen een beoordeling geven. Ze kri
 ### Meldingen op je telefoon
 
 Vul onder *Boeking & gegevens → Foto's, omgeving en vertalingen* een **ntfy-adres** in, bijvoorbeeld `https://ntfy.sh/een-lang-geheim-woord`. Installeer de gratis app ntfy en abonneer je op hetzelfde adres. Je krijgt dan meteen een melding bij een aanvraag, een vraag of een dubbele boeking. Kies een lang woord dat niemand kan raden: iedereen die het adres kent kan meelezen.
+
+### Een eigen AI-assistent
+
+Laat je eigen AI-agent het werk voorbereiden: *Boeking & gegevens → AI-assistenten*. Zijn voorstellen staan bovenaan het overzicht, waar je ze goedkeurt of afwijst. Zie [eigen-assistent.md](eigen-assistent.md).
+
+### Schoonmaak
+
+*Overzicht → Schoonmaak* toont welke kamers de komende twee weken vrijkomen. In de agendalink staan geen gastnamen, dus je kunt hem geven aan wie schoonmaakt.
 
 ## 6. Foto's, omgeving en vertalingen
 

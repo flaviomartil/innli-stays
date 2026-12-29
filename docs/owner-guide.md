@@ -57,6 +57,11 @@ For each room: a base price, and optionally under *Rates*:
 - **Weekend supplement** for Friday and Saturday nights.
 - **Discounts**: long stay (e.g. 10% from 7 nights), last minute (within a number of days) and early booking (at least a number of days ahead). The highest discount that applies is used; discounts do not add up. The guest sees the discount as a separate line in the price. Discounts only work on your own rates. A live booking system does its own calculation.
 
+- **Price for single dates**: a price or minimum stay for certain nights, for example for an event or a gap between two bookings. It wins over season and weekend.
+- **Lowest and highest price**: price advice and AI assistants stay within these.
+
+*Overview → Price advice* suggests changes for the next 90 days and says why. Nothing changes until you press *Apply*. How it works: [host-agents.md](host-agents.md#price-advice).
+
 In the passport, also fill in **cleaning costs** and **tourist tax** (0 if they do not apply). Otherwise guests see "not all costs known yet".
 
 **Rate plans** (Booking & details): next to your standard rate, for example a cheaper non-refundable rate or a rate including breakfast. Agents let the guest choose.
@@ -144,6 +149,14 @@ Only guests with an accepted booking can leave a review. They get an e-mail the 
 ### Notifications on your phone
 
 Under *Booking & details → Photos, surroundings and translations*, enter an **ntfy address**, for example `https://ntfy.sh/a-long-secret-word`. Install the free ntfy app and subscribe to the same address. You then get a notification straight away for a request, a question or a double booking. Choose a long word that nobody can guess: anyone who knows the address can read along.
+
+### An AI assistant of your own
+
+Let your own AI agent prepare the work: *Booking & details → AI assistants*. What it proposes appears at the top of the overview, where you approve or reject it. See [host-agents.md](host-agents.md).
+
+### Cleaning
+
+*Overview → Cleaning* shows which rooms become empty in the next two weeks. The calendar link has no guest names, so you can give it to whoever cleans.
 
 ## 7. Photos, surroundings and translations
 
